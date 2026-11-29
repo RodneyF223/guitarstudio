@@ -2115,9 +2115,11 @@
           <option value="dark">negro</option>
         </select></label>
         <label>ancho <select id="xwidth">
-          <option value="1280" selected>1280 px (tablet)</option>
-          <option value="1000">1000 px</option>
-          <option value="1600">1600 px</option>
+          <option value="a1280" selected>ajustado (hasta 1280 px)</option>
+          <option value="a1600">ajustado (hasta 1600 px)</option>
+          <option value="1280">1280 px fijo</option>
+          <option value="1000">1000 px fijo</option>
+          <option value="1600">1600 px fijo</option>
         </select></label>
         <label>nitidez <select id="xscale">
           <option value="2" selected>2×</option>
@@ -7754,21 +7756,27 @@ function renderImages(){
 }
 function imgOpts(){
   return {simple:document.getElementById('xfmt').value==='simple',dark:document.getElementById('xtheme').value==='dark',
-    width:+document.getElementById('xwidth').value||1280,scale:+document.getElementById('xscale').value||2};
+    ...xWidthOpt(),scale:+document.getElementById('xscale').value||2};
+}
+/* ancho de la imagen: «aNNNN» = se maqueta a NNNN px y luego se recorta lo que sobra a la derecha (2026-11-29) */
+function xWidthOpt(){
+  const v=String(document.getElementById('xwidth').value||'a1280');
+  return {width:parseInt(v.replace(/^a/,''),10)||1280,fit:v[0]==='a'};
 }
 function renderImgPreview(){
   const box=document.getElementById('imprev'),d=IMG.list[IMG.cur];
   box.innerHTML='';if(!d)return;
   const o=imgOpts();
-  const wrap=xBuild(d,{simple:o.simple,dark:o.dark,width:o.width}); /* la misma imagen que se exportará */
-  const k=Math.min(1,(box.clientWidth-36)/o.width);
+  const wrap=xBuild(d,{simple:o.simple,dark:o.dark,width:o.width,fit:o.fit}); /* la misma imagen que se exportará */
+  const W=wrap.offsetWidth;
+  const k=Math.min(1,(box.clientWidth-36)/W);
   const hold=document.createElement('div');hold.className='imhold';
   const cap=document.createElement('div');cap.className='imcap';cap.textContent=xFileName(IMG.cur,d);
   box.appendChild(cap);box.appendChild(hold);
   wrap.classList.add('xprev');
   hold.appendChild(wrap);
   wrap.style.transform='scale('+k+')';
-  hold.style.width=Math.ceil(o.width*k)+'px';
+  hold.style.width=Math.ceil(W*k)+'px';
   hold.style.height=Math.ceil(wrap.offsetHeight*k)+'px';
 }
 function saveSong(){ /* la llama el guardado automático (ya no hay botón Guardar): sin avisos */
@@ -7829,8 +7837,7 @@ function xSlotHTML(sl,simple,ts,mids,nf){
     '<div class="sl-top"><span class="sl-deg '+txtOn(sl.chord.degNum)+'" style="background:'+sl.chord.color+'">'+esc(sl.chord.deg)+'</span>'+
     '<span class="sl-name">'+esc(sl.voicing.disp||sl.chord.label)+'</span></div>'+
     (simple?'':chordSVG(sl.voicing,'dg-sm',null,nf))+
-    '<div class="sl-bot">'+mc+
-    (simple?'':'<span class="sl-v">'+esc(sl.voicing.vname)+'</span>')+'</div></div>';
+    '<div class="sl-bot">'+mc+'</div></div>'; /* 2026-11-29: sin rótulo del voicing («Tríada cuerdas 2·…»), como en la app */
 }
 function xSectionsHTML(d,simple){
   const ts=d.ts||4;
@@ -7908,7 +7915,25 @@ function xBuild(d,opts){
   }
   lineCol(wrap);fitCardNames(wrap);balanceLines(wrap);
   fitRepCol(wrap);
+  if(opts.fit)xFitWidth(wrap);
   return wrap;
+}
+/* recorta el lienzo al contenido: lo más a la derecha de la cabecera y de cada sección (acordes, notas, licks y la
+   columna de repeticiones, que fitRepCol ya ha pegado a los acordes) + el relleno y el borde. Las filas no se
+   vuelven a partir: los acordes ya están colocados con el ancho máximo y el cuerpo de cada sección tiene ancho fijo. */
+function xFitWidth(wrap){
+  const L=wrap.getBoundingClientRect().left,prog=wrap.querySelector('.progress');
+  let r=0;
+  const take=el=>{const e=el.getBoundingClientRect();if(e.width)r=Math.max(r,e.right-L);};
+  wrap.querySelectorAll('.proghead>*').forEach(take);
+  wrap.querySelectorAll('.secrow').forEach(row=>{
+    const bd=row.querySelector('.secbody'),gut=row.querySelector('.secgut');
+    if(wrap.classList.contains('rcfit'))[bd,gut].forEach(x=>x&&take(x));
+    else take(row); /* sin recorte de cuerpo (la canción ya llena el ancho): la fila entera */
+  });
+  const ps=getComputedStyle(prog),ws=getComputedStyle(wrap);
+  const w=Math.ceil(r+(parseFloat(ps.paddingRight)||0)+(parseFloat(ps.borderRightWidth)||0)+(parseFloat(ws.paddingRight)||0))+1;
+  if(w>0&&w<wrap.offsetWidth)wrap.style.width=w+'px';
 }
 function xRasterize(wrap,scale){
   const r=wrap.getBoundingClientRect();
@@ -7986,7 +8011,7 @@ async function exportSetlist(){
   const simple=document.getElementById('xfmt').value==='simple';
   const dark=document.getElementById('xtheme').value==='dark';
   const scale=+document.getElementById('xscale').value||2;
-  const width=+document.getElementById('xwidth').value||1280;
+  const {width,fit}=xWidthOpt();
   const mode=document.getElementById('xdest').value;
   const btn=document.getElementById('xgo');btn.disabled=true;
   let dir=null;
@@ -7999,7 +8024,7 @@ async function exportSetlist(){
     for(let j=0;j<items.length;j++){
       const d=items[j].d,i=items[j].i;
       st.textContent=TR('Generando ','Generating ')+(j+1)+'/'+items.length+': «'+d.name+'»…';
-      const wrap=xBuild(d,{simple,dark,width});
+      const wrap=xBuild(d,{simple,dark,width,fit});
       let blob;
       try{blob=await xRasterize(wrap,scale);}
       finally{wrap.remove();}
