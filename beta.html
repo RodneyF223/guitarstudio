@@ -113,6 +113,14 @@
   /* número de versión: debajo del nombre, sin ocupar sitio en la barra (no la hace saltar a dos líneas) */
   .appver{position:absolute;left:1px;top:100%;margin-top:3px;font-family:var(--font-n);font-size:9.5px;line-height:1;
     font-weight:500;letter-spacing:.04em;color:var(--mut);white-space:nowrap;cursor:pointer}
+  /* distintivo de la beta (2026-11-29): franja roja arriba del todo, visible siempre (también al bajar y en el directo),
+     y la etiqueta BETA junto al nombre. Solo con BETA=true (body.isbeta); la app normal no lo muestra. */
+  body.isbeta::before{content:'';position:fixed;top:0;left:0;right:0;height:4px;z-index:9999;pointer-events:none;
+    background:repeating-linear-gradient(-45deg,#c9280e 0 10px,#151514 10px 20px)}
+  /* móvil: la etiqueta ocupa el sitio del número de versión, para que los botones no salten a otra fila */
+  @media (max-width:540px){body.isbeta .appver{display:none}.betatag{font-size:10px;padding:3px 4px 3px 6px}}
+  .betatag{align-self:center;font-family:var(--font-n);font-size:11px;font-weight:700;letter-spacing:.12em;line-height:1;
+    padding:3px 5px 3px 7px;background:#c9280e;color:#fff;white-space:nowrap}
   .appver.upd{color:var(--accent-t);font-weight:700;text-decoration:underline;text-underline-offset:2px}
   .brand h1{font-size:22px;font-weight:900;font-stretch:125%;letter-spacing:-.02em;line-height:1}
   .brand small{color:var(--mut);font-family:var(--font-n);font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.08em}
@@ -2388,6 +2396,8 @@
    probarla sin tocar la biblioteca real. La primera vez copia lo que haya de la app publicada (canciones, sets,
    carpetas, ajustes). Para publicarla como versión normal: BETA=false (vuelve a usar las claves «gc-…» de siempre). */
 const BETA=true;
+if(BETA){document.body.classList.add('isbeta');
+  const h=document.querySelector('.brand h1');if(h)h.insertAdjacentHTML('afterend','<span class="betatag" title="versión de pruebas">BETA</span>');}
 const STORE=(()=>{
   const P=BETA?'beta:':'';
   let ls=null;try{ls=window.localStorage;}catch(e){}
