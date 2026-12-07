@@ -10023,7 +10023,14 @@ function hideSwipeHint(){
    Solo letra: toda la canción, cada sección a su tamaño, y la pantalla baja a la que suena. */
 const LL={cur:0,line:0,h:0,song:null,rows:{},secs:{},y:null,goal:null,raf:0,blk:[],nx:-1}; /* cur = caja (pasada) del carril: LL.blk[cur] = {si,p} */
 function llAny(sec){return llHasLyr(sec)||(Array.isArray(sec.lyrs)&&sec.lyrs.some(llHasLyr));}
-function llBlk(si,p){const i=LL.blk.findIndex(b=>b.si===si&&b.p===p);return i>=0?i:LL.blk.findIndex(b=>b.si===si);}
+function llBlkX(si,p){
+  const i=LL.blk.findIndex(b=>b.si===si&&b.p===p);if(i>=0)return {i,exact:true};
+  const all=LL.all||lyOrder();let k=all.findIndex(b=>b.si===si&&b.p===p);if(k<0)k=all.findIndex(b=>b.si===si);
+  for(let j=k+1;j<all.length;j++){const x=LL.blk.findIndex(b=>b.si===all[j].si&&b.p===all[j].p);if(x>=0)return {i:x,exact:false};}
+  return {i:LL.blk.length?LL.blk.length-1:-1,exact:false};
+}
+function llBlk(si,p){return llBlkX(si,p).i;}
+function llNx(i){const p=document.getElementById('livelyr');if(!p||i===LL.nx)return;LL.nx=i;p.querySelectorAll('.llsec').forEach(el=>el.classList.toggle('nx',+el.dataset.i===i));}
 function llMods(){let a=S.lvA!==false,l=!!S.lvL;if(!a&&!l)a=true;return {a,l};}
 function llLine(text,marks,ch){
   const ms=(ch?marks:[]).slice().sort((a,b)=>a.c-b.c),end=ms.length?Math.max(text.length,ms[ms.length-1].c):text.length,t=text.padEnd(end,' ');
@@ -10146,7 +10153,9 @@ function llRender(){
   llMarkGrid();
   if(!document.body.classList.contains('live')||!m.l){p.innerHTML='';llLoop(false);return;}
   const ch=S.lvC!==false;
-  LL.blk=lyOrder();
+  /* 2026-12-07 (Rodney): «si una sección no tiene letra, no la pongas (ni en grande)»: en el carril solo van las pasadas
+     con letra. Mientras suena una sin letra (intro, solo…), se ve ya la siguiente con letra, en espera. */
+  LL.all=lyOrder();LL.blk=LL.all.filter(b=>llHasLyr(lyU(b.si,b.p)));
   if(LL.cur>=LL.blk.length){LL.cur=0;LL.line=0;}
   if(!S.sections.some(llAny)){p.innerHTML='<div class="llempty">'+TR('Esta canción aún no tiene letra. Escríbela o pégala en el modo «letra» del estudio y aparecerá aquí.','This song has no lyrics yet. Type or paste them in the studio\'s “lyrics” mode and they will show up here.')+'</div>';llLoop(false);return;}
   p.style.removeProperty('--fs');
@@ -10184,7 +10193,7 @@ function llSetCur(si,f){
 }
 function llMarkGrid(){const cs=LL.blk[LL.cur]?LL.blk[LL.cur].si:LL.cur,mp=liveMap()[cs],ti=mp?mp.t:cs;document.querySelectorAll('#sections .secrow').forEach(r=>r.classList.toggle('llcur',+r.dataset.si===ti&&document.body.classList.contains('lv-l')));}
 /* sin reproducir: tocar una sección en la tira lleva la letra a su principio, deslizando */
-function llJump(si,pp){if(!S.sections[si])return;if(!LL.blk.length)LL.blk=lyOrder();const b=llBlk(si,pp||0);if(b<0)return;llSetCur(b,null);const p=document.getElementById('livelyr');if(p)LL.goal=llBase(p,b);}
+function llJump(si,pp){if(!S.sections[si])return;if(!LL.blk.length)return;const b=llBlk(si,pp||0);if(b<0)return;llSetCur(b,null);const p=document.getElementById('livelyr');if(p)LL.goal=llBase(p,b);}
 function llSet(si){if(si!=null&&!(LL.blk[LL.cur]&&LL.blk[LL.cur].si===si))llJump(si);}
 function llLoop(on){
   if(!on){cancelAnimationFrame(LL.raf);LL.raf=0;return;}
@@ -10200,7 +10209,9 @@ function llLoop(on){
     const pos=playPosNow();
     if(pos!=null){
       const ev=play.evs.find(e=>pos>=e.start-1e-6&&pos<e.start+e.dur-1e-6);
-      if(ev){const lp=lyEvPass(ev),b=llBlk(ev.si,lp);if(b>=0){llSetCur(b,null);const g=llGoal(p,b,ev.si,lp,pos);if(g!=null)goal=Math.min(Math.max(0,g),Math.max(0,p.scrollHeight-p.clientHeight));}}
+      if(ev){const lp=lyEvPass(ev),bx=llBlkX(ev.si,lp),b=bx.i;if(b>=0){let g;
+        if(bx.exact){llSetCur(b,null);g=llGoal(p,b,ev.si,lp,pos);}else{llSetCur(-1,null);llNx(b);g=llBase(p,b);} /* sección sin letra: la siguiente, quieta y en espera */
+        if(g!=null)goal=Math.min(Math.max(0,g),Math.max(0,p.scrollHeight-p.clientHeight));}}
       LL.goal=null;
     }else if(LL.goal!=null){goal=LL.goal;if(Math.abs(p.scrollTop-goal)<0.6)LL.goal=null;}
     if(goal!=null){
@@ -11110,7 +11121,7 @@ function normHeadH(){
    más de una el mismo día) y se copia a version.txt del repositorio (ver CLAUDE.md). En la app instalada (https)
    se compara con la publicada al abrir y al volver a la app: si hay otra, el número avisa y al tocarlo recarga
    (nunca con cambios sin guardar). Como archivo del PC (file://) solo muestra el número */
-const APP_VER='2026.12.07w';
+const APP_VER='2026.12.07x';
 (()=>{
   const el=document.getElementById('appver');if(!el)return;
   const web=location.protocol==='https:';
