@@ -272,6 +272,41 @@
   .lyrdlg textarea{display:block;width:100%;min-height:260px;padding:10px 12px;border:1.5px solid var(--line2);border-radius:2px;background:var(--panel);color:var(--ink);
     font-family:var(--font-n);font-size:14.5px;line-height:1.5;resize:vertical}
   .modal.lyrdlg{max-width:620px;width:calc(100vw - 32px)}
+  /* pegar canción (2026-12-08): el texto pegado con los acordes y los encabezados en color mientras se escribe.
+     El color va en una capa debajo del cuadro de texto (letra transparente encima): misma fuente, mismo sitio */
+  .modal.psdlg{max-width:720px;width:calc(100vw - 32px)}
+  .psed{position:relative;border:1.5px solid var(--line2);border-radius:2px;background:var(--panel);height:min(42vh,420px);min-height:190px}
+  .psed:focus-within{border-color:var(--ink)}
+  .psed textarea,.psed pre{position:absolute;inset:0;margin:0;padding:10px 12px;border:0;border-radius:0;font-family:var(--font-n);font-size:14px;line-height:1.5;
+    font-weight:400;letter-spacing:0;word-spacing:0;tab-size:4;white-space:pre;overflow:auto;box-sizing:border-box;width:100%;height:100%}
+  .psed pre{overflow:hidden;color:var(--ink);pointer-events:none;padding-bottom:40px;padding-right:40px}
+  .psed textarea{background:transparent;color:transparent;caret-color:var(--ink);resize:none;outline:none;-webkit-text-fill-color:transparent}
+  .psed textarea::placeholder{color:var(--mut);-webkit-text-fill-color:var(--mut)}
+  .psed textarea::selection{background:color-mix(in srgb,var(--play) 32%,transparent)}
+  .psed .c{color:var(--play)}
+  .psed .h{color:var(--mut)}
+  .psed .x{background:var(--accent);color:#fff}
+  .psed .u{color:var(--accent);text-decoration:underline wavy var(--accent);text-underline-offset:3px}
+  .psed .m{color:var(--mut)}
+  .psed .s{color:var(--mut);opacity:.55}
+  .psres{margin:12px 0 2px;border-top:1.5px solid var(--line);padding-top:6px}
+  .psres .drow,.psdlg #psnamerow{align-items:flex-start;margin:7px 0}
+  .psres .dlab,.psdlg #psnamerow .dlab{padding-top:4px}
+  .psdlg #psnamerow .dlab{padding-top:8px}
+  .psres .psv{flex:1;min-width:0;line-height:1.45}
+  .psres .pschips{display:flex;flex-wrap:wrap;gap:5px}
+  .pschip{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px;font-weight:800;font-size:13.5px;
+    background:color-mix(in srgb,var(--secc,var(--mut)) 28%,var(--panel));border-left:5px solid var(--secc,var(--line2))}
+  .pschip i{font-style:normal;background:var(--accent);color:#fff;padding:1px 5px;font-size:11.5px;font-family:var(--font-n)}
+  .psres .psnote{display:block;color:var(--mut2);font-size:12.5px;margin-top:3px}
+  .psres .pswarn{color:var(--accent);font-weight:600}
+  .psres .psempty{margin:6px 0;color:var(--mut2);font-size:13.5px}
+  .psopt{display:flex;gap:8px;margin:12px 0 6px;flex-wrap:wrap}
+  .psopt label{flex:1 1 220px;display:flex;align-items:center;gap:8px;border:1.5px solid var(--line2);padding:9px 10px;font-size:14px;font-weight:600;cursor:pointer;min-height:44px}
+  .psopt label.on{border-color:var(--ink);box-shadow:3px 3px 0 0 var(--accent)}
+  .psopt label.off{opacity:.45;cursor:default}
+  .psopt input{accent-color:var(--ink);margin:0;flex:none}
+  .modal p.pshint{margin:0 0 12px;font-size:13px;color:var(--mut2);min-height:1em}
   .topbar .sbtn{height:34px;padding-top:0;padding-bottom:0}
   /* tableta (Galaxy Tab S8+ en vertical ≈ 876 px): la barra superior cabe en UNA línea */
   @media (max-width:1180px){.brand small{display:none}.keychip .klab{display:none}}
@@ -446,7 +481,10 @@
   @media (max-width:620px){.setgrid{grid-template-columns:1fr}}
   /* por debajo de 1100 px (tableta en vertical) metrónomo, batería, sonido y mezcla se quedan solo con su icono:
      así la barra cabe en UNA línea. El nombre sigue en el «title» */
-  @media (max-width:1100px){
+  /* 2026-12-07: con ⏮ ⏭ junto al volumen la barra se partía en dos líneas hacia 1270 px (la web en el portátil):
+     hasta 1340 el volumen va solo con su icono, y hasta 1220 todos los interruptores (antes hasta 1100) */
+  @media (max-width:1340px){.transport #volbtn .tlab{display:none}.transport #volbtn{padding:0 14px}}
+  @media (max-width:1220px){
     .tlab{display:none}
     .transport .tsw,.transport #volbtn{padding:0 14px}
     /* sitio para ↶ ↷ sin que la barra salte a dos líneas en la tableta en vertical (876 px) */
@@ -475,38 +513,62 @@
   /* ── layout ──────────────────────────────── */
   .wide{margin:12px 18px 0;max-width:1464px}
   @media (min-width:1500px){.wide{margin:12px auto 0}}
-  .main{display:grid;grid-template-columns:minmax(340px,480px) 1fr;gap:16px;padding:14px 18px 4px;align-items:start;max-width:1500px;margin:0 auto}
-  @media (max-width:980px){.main{grid-template-columns:1fr}}
-  /* ── pantalla ancha (2026-11-12, Rodney: «que los voicings del acorde ocupen el ancho completo») ───────────────
-     Desde 1200 px: arriba, el círculo a la izquierda y, a su derecha, acordes de la escala · leyenda · trucos;
-     debajo, los voicings a todo lo ancho. Las dos columnas dejan de ser cajas (display:contents) y cada panel va a
-     su sitio de la rejilla. En el ordenador la página llega hasta 1800 px (antes 1500: sobraba margen a los lados). */
-  @media (min-width:1200px){
-    .main{grid-template-columns:minmax(360px,480px) minmax(0,1fr);grid-template-areas:"circ pal" "circ leg" "circ trk" "voi voi";
-      gap:14px 16px;max-width:1800px}
+  .main{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:14px 18px 4px;align-items:start;max-width:1500px;margin:0 auto}
+  /* ── arriba: círculo · leyenda · trucos (2026-12-07, Rodney: «ahorrar espacio… juntar círculo con leyenda, uno al lado
+     del otro… los trucos en una caja… que ocupe poco, que sea organizado, compatible con todas las versiones») ──────────
+     Desde 700 px las dos columnas dejan de ser cajas (display:contents) y cada panel va a su sitio de la rejilla:
+     · 700–1199 (tableta en vertical, portátil pequeño): círculo | leyenda; debajo, trucos, paleta y voicings a todo
+       lo ancho. Con la leyenda plegada, el círculo vuelve al ancho completo.
+     · desde 1200 (ordenador, tableta en horizontal): una sola franja círculo | leyenda | trucos de la misma altura (la
+       del círculo: los trucos no la estiran, su contenido va dentro con scroll propio) y debajo la paleta y los voicings
+       a todo lo ancho. La leyenda plegada queda en una tira vertical y los trucos ganan su ancho.
+     En el móvil (< 700) sigue todo en una columna. */
+  @media (min-width:700px){
     .main>.left,.main>.right{display:contents}
-    .main>.left>.panel:first-child{grid-area:circ}
+    .main>.left>.panel:first-child{grid-area:circ;display:flex;flex-direction:column}
+    .main>.left>.panel:first-child>.circwrap{margin:auto 0}
     .main>.left>[data-fold="leyenda"]{grid-area:leg}
     .main>.left>[data-fold="trucos"]{grid-area:trk}
-    .main>.right>.panel:first-child{grid-area:pal}
-    .main>.right>.panel:last-child{grid-area:voi}
-    .wide{max-width:1764px}
-  }
-  @media (min-width:1800px){.wide{margin:12px auto 0}}
-  /* ── tableta en vertical (2026-11-26, Rodney: «el círculo a un costado izquierdo y la leyenda a la derecha») ──
-     Entre 700 y 980 px (una sola columna): círculo a la izquierda, leyenda a su derecha (rótulos encima de cada
-     fila para que quepa) y los trucos debajo a todo lo ancho. Con la leyenda plegada, el círculo vuelve al ancho completo. */
-  @media (min-width:700px) and (max-width:980px){
-    .main>.left{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:stretch}
-    .main>.left>[data-fold="trucos"]{grid-column:1/-1}
-    .main>.left>.panel:first-child{display:flex;flex-direction:column;justify-content:center}
-    .main>.left:has(>[data-fold="leyenda"]:not([open]))>.panel:first-child{grid-column:1/-1}
-    .main>.left:has(>[data-fold="leyenda"]:not([open]))>[data-fold="leyenda"]{grid-column:1/-1}
+    .main>.right>.ppanel{grid-area:pal}
+    .main>.right>.vpanel{grid-area:voi}
     .main>.left>[data-fold="leyenda"] .lgrow{grid-template-columns:1fr;gap:4px}
     .main>.left>[data-fold="leyenda"] .lglab{padding-top:0}
+    /* las cabeceras de las cajas de arriba igual de altas: una sola raya de lado a lado */
+    .main>.left>.panel:first-child>.boxtitle,.main>.left>[data-fold]>summary{height:44px;box-sizing:border-box;padding-top:0;padding-bottom:0;display:flex;align-items:center}
+  }
+  @media (min-width:700px) and (max-width:1199px){
+    .main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"circ leg" "trk trk" "pal pal" "voi voi"}
+    .main:has(>.left>[data-fold="leyenda"]:not([open])){grid-template-areas:"circ circ" "leg leg" "trk trk" "pal pal" "voi voi"}
+    .main>.left>.panel:first-child,.main>.left>[data-fold="leyenda"]{align-self:stretch}
     .main>.left>[data-fold="leyenda"] .lgdeg{width:34px}
     .main>.left>.panel:first-child .circlefoot{font-size:11.5px}
   }
+  @media (min-width:1200px){
+    .main{grid-template-columns:clamp(360px,29vw,460px) auto minmax(0,1fr);grid-template-areas:"circ leg trk" "pal pal pal" "voi voi voi";max-width:1800px}
+    .main>.left>.panel:first-child,.main>.left>[data-fold]{align-self:stretch}
+    .main>.left>.panel:first-child .circlefoot{font-size:11.5px}
+    .main>.left>[data-fold="leyenda"]{width:clamp(280px,21vw,320px)}
+    .main>.left>[data-fold="leyenda"] .lgdegs{gap:3px}
+    .main>.left>[data-fold="leyenda"] .lgdeg{width:31px}
+    .main>.left>[data-fold="leyenda"] .lgdots{gap:4px}
+    .main>.left>[data-fold="leyenda"] .lgdot{width:22px;height:22px;font-size:10.5px}
+    /* leyenda plegada: tira vertical con el título girado */
+    .main>.left>[data-fold="leyenda"]:not([open]){width:44px;padding:0}
+    .main>.left>[data-fold="leyenda"]:not([open])>summary{margin:0;height:100%;padding:12px 0;flex-direction:column;justify-content:flex-start;gap:12px;border-bottom:none}
+    .main>.left>[data-fold="leyenda"]:not([open])>summary .boxtitle{flex:none;writing-mode:vertical-rl;transform:rotate(180deg)}
+    .main>.left>[data-fold="leyenda"]:not([open])>summary .lgman{display:none}
+    .main>.left>[data-fold="leyenda"]:not([open])>summary .fchev{order:-1}
+    /* trucos: no se pliegan (no ahorraría alto) y su contenido llena la caja */
+    .main>.left>[data-fold="trucos"]{position:relative;min-width:0}
+    .main>.left>[data-fold="trucos"]>summary{cursor:default}
+    .main>.left>[data-fold="trucos"]>summary:hover{background:none}
+    .main>.left>[data-fold="trucos"]>summary .fchev{display:none}
+    .main>.left>[data-fold="trucos"] #tricks{position:absolute;left:16px;right:16px;top:56px;bottom:14px}
+    .main>.left>[data-fold="trucos"] .tk{height:100%;grid-template-rows:minmax(0,1fr)}
+    .main>.left>[data-fold="trucos"] .tkrail{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+    .wide{max-width:1764px}
+  }
+  @media (min-width:1800px){.wide{margin:12px auto 0}}
   .left,.right{display:flex;flex-direction:column;gap:14px;min-width:0}
   .boxpad{padding:14px 16px}
   .boxtitle{font-size:12.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--ink);
@@ -819,12 +881,70 @@
   .tchip .nm{font-size:15.5px;font-weight:900;line-height:1.1}
   .tchip.bor{border-style:dashed}
   .tchip.sel{outline:none;box-shadow:3px 3px 0 0 var(--line2);transform:translate(-1px,-1px)}
-  /* pestañas de los trucos (2026-10-28) */
-  .ttabs{display:flex;border:1.5px solid var(--line2);margin:0 0 12px}
-  .ttab{flex:1;height:32px;border:none;border-right:1.5px solid var(--line2);background:var(--panel);color:var(--ink);font-family:var(--font-n);
-    font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:0 4px;white-space:nowrap}
-  .ttab:last-child{border-right:none}
-  .ttab.on{background:var(--ink);color:var(--panel)}
+  /* ── trucos (2026-12-07, Rodney: «las pestañas al lado, que abran las secciones; las secciones en cajas con un conector
+     que conecte a otra caja al lado y esa información pase a la caja grande») ───────────────────────────────────────
+     Las pestañas se abren como un acordeón y enseñan sus secciones en cajitas; cada cajita lleva un conector (.tkjack) y
+     la elegida se enchufa con un cable (SVG, del color de la pestaña) a la caja grande (.tkdet), donde sale su contenido.
+     La caja se adapta a su propio ancho (container query): estrecha (móvil) = pestañas en fila, secciones debajo y el
+     cable cae a la caja grande. */
+  #tricks{container-type:inline-size}
+  .tk{position:relative;display:grid;grid-template-columns:minmax(148px,34%) minmax(0,1fr);column-gap:30px;align-items:stretch}
+  .tkcable{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
+  .tkcable path{fill:none;stroke:var(--c);stroke-width:3;stroke-linecap:round}
+  .tkrail{position:relative;z-index:1;display:flex;flex-direction:column;gap:4px;min-width:0;padding-right:8px;margin-right:-8px}
+  .tktab{display:flex;align-items:center;gap:8px;flex:none;height:32px;padding:0 9px 0 10px;border:1.5px solid var(--line2);border-radius:2px;background:var(--panel);color:var(--ink);
+    font-family:var(--font-n);font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;text-align:left;touch-action:manipulation;cursor:pointer}
+  .tktab .tksw{width:10px;height:10px;flex:none;background:var(--c)}
+  .tktab .tkchev{margin-left:auto;display:inline-flex;color:var(--mut);transform:rotate(-90deg);transition:transform .15s}
+  .tktab .tkchev .ic{width:14px;height:14px;stroke-width:2.4}
+  .tktab.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--panel));cursor:default}
+  .tktab.on .tkchev{transform:none;color:var(--ink)}
+  @media (hover:hover){.tktab:not(.on):hover{box-shadow:var(--hov)}.tksec:not(.on):hover{border-color:var(--mut)}}
+  .tksecs{display:flex;flex-direction:column;gap:4px;margin:0 0 4px 12px}
+  .tkanim .tksecs{animation:tkopen .22s ease-out}
+  @keyframes tkopen{from{opacity:0;transform:translateY(-6px)}}
+  .tksec{position:relative;display:flex;align-items:center;gap:6px;min-height:32px;padding:4px 14px 4px 9px;border:1px solid var(--line);border-left:3px solid var(--c);
+    border-radius:0;background:var(--panel);color:var(--ink);font-family:var(--font-b);font-size:12.5px;font-weight:600;line-height:1.2;text-align:left;touch-action:manipulation;cursor:pointer}
+  .tksec .tkn{margin-left:auto;flex:none;font-family:var(--font-n);font-size:10.5px;font-weight:700;color:var(--mut)}
+  .tksec .tkn.on{background:var(--c);color:var(--on);padding:0 4px}
+  .tkjack{position:absolute;right:-7px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--panel);border:2px solid var(--line);box-sizing:border-box}
+  .tksec.on{background:color-mix(in srgb,var(--c) 14%,var(--panel));border-color:var(--c);cursor:default}
+  .tksec.on .tkjack{background:var(--c);border-color:var(--c)}
+  .tkdet{position:relative;z-index:1;display:flex;flex-direction:column;min-width:0;border:1.5px solid var(--c);background:var(--panel)}
+  .tkplug{position:absolute;left:-7px;top:16px;width:12px;height:12px;border-radius:50%;background:var(--c);transition:top .35s cubic-bezier(.3,.7,.2,1),left .35s cubic-bezier(.3,.7,.2,1)}
+  .tkdin{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:10px 14px 12px;scrollbar-width:thin}
+  .tkhead{font-family:var(--font-d);font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+  .tkdin .trickhint{margin-bottom:10px}
+  .tkdin .trickrow.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .tkdin .minortoggle{margin-bottom:6px}
+  .tkdin .presetbtn i{display:block;font-style:italic;font-weight:500;font-size:11px;color:var(--mut2);margin-top:2px;letter-spacing:.01em}
+  .trickrow.presets .presetbtn:hover i{color:inherit;opacity:.8}
+  /* caja ancha (ordenador grande): raíl con tope y el contenido algo más grande, para que la caja grande no quede hueca */
+  @container (min-width:700px){
+    .tk{grid-template-columns:minmax(190px,240px) minmax(0,1fr);column-gap:36px}
+    .tkdin{padding:14px 20px 16px}
+    .tkhead{font-size:14px;margin-bottom:5px}
+    .tkdin .trickhint{font-size:13px;max-width:72ch;margin-bottom:14px}
+    .tkdin .trickrow{gap:9px}
+    .tkdin .tchip{min-width:86px;padding:8px 14px 7px}
+    .tkdin .tchip .deg{font-size:12px}
+    .tkdin .tchip .nm{font-size:21px}
+    .tkdin .trickrow.presets{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+    .tkdin .presetbtn{padding:8px 12px 7px;font-size:14px}
+    .tkdin .presetbtn small{font-size:11.5px}
+    .tkdin .presetbtn i{font-size:12px}
+  }
+  @container (max-width:440px){
+    .tk{grid-template-columns:minmax(0,1fr);row-gap:18px}
+    .tkrail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:0;margin:0}
+    .tktab{justify-content:center;padding:0 3px;font-size:10px;letter-spacing:0}
+    .tktab .tksw,.tktab .tkchev{display:none}
+    .tksecs{grid-row:2;grid-column:1/-1;flex-direction:row;margin:2px 0 0}
+    .tksec{flex:1 1 0;min-width:0;justify-content:center;text-align:center;padding:5px 5px 9px;border-left-width:1px;border-top:3px solid var(--c);font-size:11.5px}
+    .tksec:not(.on){border-left-color:var(--line)}
+    .tksec .tkn{display:none}
+    .tkjack{right:auto;left:50%;top:auto;bottom:-7px;margin:0 0 0 -6px}
+  }
   .trickrow.presets{gap:6px}
   .presetbtn small{display:block;font-family:var(--font-n);font-size:10.5px;font-weight:500;color:var(--mut);margin-top:1px;letter-spacing:0}
   .presetbtn b{font-weight:700}
@@ -1079,7 +1199,6 @@
   .lkrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .lktools label{display:inline-flex;align-items:center;gap:5px;color:var(--mut);font-weight:600}
   .lktools input[type=number]{width:58px;padding:4px 6px;border:1px solid var(--line);border-radius:2px;background:var(--panel);color:var(--ink);font-family:var(--font-n);font-size:14px}
-  .lktools input[type=text]{flex:1;min-width:150px;padding:5px 9px;border:1px solid var(--line);border-radius:2px;background:var(--panel);color:var(--ink);font-size:13px}
   .lktools select{padding:4px 8px;border:1px solid var(--line);border-radius:2px;background-color:var(--panel);color:var(--ink);font-size:13px}
   .lkbtn{padding:6px 13px;border-radius:2px;border:1.5px solid var(--line2);background:var(--panel);color:var(--ink);font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
   .lkbtn.lkt{min-width:40px;justify-content:center;font-family:var(--font-n);font-weight:700;padding:6px 10px}
@@ -2344,7 +2463,7 @@
       <button class="sbtn" id="lyminus" title="Letra más pequeña">A−</button>
       <button class="sbtn" id="lyplus" title="Letra más grande">A+</button>
       <button class="sbtn" id="lytp" title="Transponer toda la canción y poner cejilla"><i data-ic="arrow-down-up"></i><span class="blab"> transponer</span></button>
-      <button class="sbtn" id="lypaste" title="Pegar la letra entera y repartirla por las secciones de la canción"><i data-ic="clipboard"></i><span class="blab"> pegar letra…</span></button>
+      <button class="sbtn" id="lypaste" title="Pegar una canción con acordes (encima de la letra o ChordPro) para crearla, o solo la letra para repartirla por las secciones"><i data-ic="clipboard"></i><span class="blab"> pegar canción…</span></button>
     </span>
     <p class="lyhint" id="lyhint">Toca una sección para activarla y otra vez sobre el texto para escribir · lo que se repite (×N) se escribe una vez · la cadena enlaza o desvincula la letra de otras secciones</p>
   </div>
@@ -2517,7 +2636,7 @@ const STORE=(()=>{
 const LANG=(()=>{let v=null;try{v=STORE.getItem('gc-lang');}catch(e){}
   if(v!=='es'&&v!=='en')v=/^(es|ca|gl|eu)\b/i.test(navigator.language||'es')?'es':'en';return v;})();
 function TR(es,en){return LANG==='en'?en:es;}
-const I18N_HTML={"reproducción en el directo": "playback in live mode", "al pulsar ▶": "when you press ▶", "reproducción automática · al tempo": "automatic playback · at tempo", "reproducción automática · 10 s por sección": "automatic playback · 10 s per section", "reproducción automática · 15 s por sección": "automatic playback · 15 s per section", "reproducción automática · 20 s por sección": "automatic playback · 20 s per section", "reproducción automática · 30 s por sección": "automatic playback · 30 s per section", "reproducción automática · 45 s por sección": "automatic playback · 45 s per section", "reproducción automática · 60 s por sección": "automatic playback · 60 s per section", "En el modo directo la canción se reproduce SIN SONIDO: se iluminan los acordes, la pantalla baja y la letra sube al ritmo de la canción. «Al pulsar ▶»: empieza cuando lo tocas. «Reproducción automática»: empieza sola en cuanto la canción sale en pantalla (con la cuenta de entrada, si está puesta); «al tempo» usa el tempo de la canción y «N s por sección» da ese tiempo a cada vuelta de cada sección. Si se adelanta o se atrasa, toca en la tira de abajo la sección que suena y sigue desde ahí.": "In live mode the song plays WITHOUT SOUND: chords light up, the screen scrolls and the lyrics move up in time with the song. “When you press ▶”: it starts when you tap it. “Automatic playback”: it starts by itself as soon as the song appears (with the count-in, if it is on); “at tempo” uses the song's tempo and “N s per section” gives that time to each pass of each section. If it runs ahead or behind, tap the section that is sounding on the strip below and it carries on from there.","Canción anterior del set":"Previous song in the set","Canción anterior":"Previous song","Mis canciones: sets, carpetas, archivo":"My songs: sets, folders, file","Canción siguiente del set":"Next song in the set","Canción siguiente":"Next song","Guardar la canción actual (Ctrl+S)":"Save the current song (Ctrl+S)","Modo letra: la letra de la canción por secciones, con los acordes encima":"Lyrics mode: the song's lyrics by section, with the chords above","Modo directo: pantalla de escenario con botones grandes (también responde a pasapáginas Bluetooth y al teclado)":"Live mode: stage screen with big buttons (also responds to Bluetooth page-turners and the keyboard)","Canciones":"Songs","Cerrar (Esc)":"Close (Esc)","Nueva canción, set o carpeta":"New song, set or folder","Importar y exportar (.json) · imágenes del set":"Import and export (.json) · set images","Marcar canciones para moverlas, añadirlas a un set, duplicarlas, exportarlas o borrarlas · doble clic en un nombre = renombrar":"Check songs to move them, add them to a set, duplicate, export or delete them · double-click a name = rename","Salir (Esc)":"Exit (Esc)","La última nota que tocaste en el mástil":"The last note you played on the neck","Muestra solo las notas de una escala desde la tónica":"Shows only the notes of a scale from the tonic","modos":"modes","Resalta las notas de un acorde (su arpegio) y apaga las demás. «el que suena» lo sigue mientras reproduces la canción":"Highlights the notes of a chord (its arpeggio) and dims the rest. “the one sounding” follows it while the song plays","Cejilla: los acordes y los diagramas se cuentan desde ella. Toca para transponer o moverla":"Capo: chords and diagrams count from it. Tap to transpose or move it","Ocultar o mostrar los diagramas de acordes (vista compacta: solo nombre y grado)":"Hide or show the chord diagrams (compact view: just name and degree)","Transponer toda la canción (acordes, voicings y licks) y poner cejilla":"Transpose the whole song (chords, voicings and licks) and set a capo","transponer":"transpose","Coro, Verso, Solo…":"Chorus, Verse, Solo…","Agregar sección":"Add section","Ver u ocultar los acordes sobre la letra":"Show or hide the chords above the lyrics","Letra más pequeña":"Smaller text","Letra más grande":"Larger text","Transponer toda la canción y poner cejilla":"Transpose the whole song and set a capo","Pegar la letra entera y repartirla por las secciones de la canción":"Paste the whole lyrics and spread them over the song's sections","Capítulos del manual":"Manual chapters","Tempo, compás, batería y opciones de reproducción":"Tempo, time signature, drums and playback options","Cerrar":"Close","5 bpm menos":"5 bpm less","5 bpm más":"5 bpm more","Haz clic al ritmo para fijar el tempo":"Click in time to set the tempo","Estilo de batería de esta canción (se guarda con ella)":"Drum style of this song (saved with it)","Escucha el estilo elegido: un compás de cada nivel — 1 suave · 2 verso · 3 estribillo · 4 clímax — y luego el redoble y el final":"Hear the chosen style: one bar of each level — 1 soft · 2 verse · 3 chorus · 4 climax — and then the fill and the ending","Qué toca el bajo de esta canción (se guarda con ella). Siempre ataca al entrar cada acorde":"What the bass plays in this song (saved with it). It always hits when each chord comes in","Metrónomo":"Metronome","6/8: dos pulsos por compás, cada uno dividido en tres":"6/8: two pulses per bar, each split in three","12/8: cuatro pulsos por compás, cada uno dividido en tres (blues lento, shuffle)":"12/8: four pulses per bar, each split in three (slow blues, shuffle)","En 6/8 y 12/8 el tempo cuenta los pulsos (2 o 4 por compás), no cada corchea":"In 6/8 and 12/8 the tempo counts the pulses (2 or 4 per bar), not each eighth note","Activa o desactiva la batería":"Turn the drums on or off","Activa o desactiva la guitarra: apágala para tocar tú los acordes con la batería y el bajo (la canción sigue iluminándose y avanzando)":"Turn the guitar on or off: switch it off to play the chords yourself over the drums and bass (the song keeps lighting up and moving on)","Volumen y mezcla de metrónomo, batería, bajo y guitarra":"Volume and mix of metronome, drums, bass and guitar","Ajustes: sonido de la guitarra, tema, resaltado, avance del directo e idioma":"Settings: guitar sound, theme, highlighting, live auto-advance and language","Ajustes":"Settings","sonido de la guitarra":"guitar sound","Activa o desactiva el bajo: toca la fundamental de cada acorde (o su bajo, en acordes tipo D/F♯)":"Turn the bass on or off: it plays the root of each chord (or its bass note, in chords like D/F♯)","Deshacer el último cambio (Ctrl+Z)":"Undo the last change (Ctrl+Z)","Rehacer lo deshecho (Ctrl+Y)":"Redo (Ctrl+Y)","Ajustes: volumen, mezcla, sonido de la guitarra, tema, resaltado y avance del directo":"Settings: volume, mix, guitar sound, theme, highlighting and live auto-advance","Silenciado":"Muted","Volumen general":"Master volume","Silenciar / restablecer el volumen":"Mute / restore the volume","Volumen de la guitarra (acordes)":"Guitar volume (chords)","Volumen de la batería":"Drum volume","Volumen del bajo":"Bass volume","Volumen del metrónomo":"Metronome volume","Velocidad del rasgueo: izquierda = todas las cuerdas a la vez (plaqué), derecha = rasgueo lento":"Strum speed: left = all strings at once, right = slow strum","Caída máxima del rasgueo inicial de cada acorde: izquierda = corto y seco, derecha = largo. Los tiempos siguientes del acorde van en palm mute":"Maximum decay of each chord's first strum: left = short and dry, right = long. The following beats of the chord are palm-muted","Sonido de la guitarra — «cuerda»: cada nota se calcula como una cuerda pulsada, más real · «clásico»: el sonido de siempre (dos osciladores). De este aparato":"Guitar sound — “string”: each note is computed as a plucked string, more realistic · “classic”: the original sound (two oscillators). For this device","Sonido de la guitarra":"Guitar sound","Ambiente: un poco de reverberación de sala para la guitarra y la batería. A la izquierda del todo, apagado. De este aparato":"Room: a little room reverb for guitar and drums. All the way left, off. For this device","Tema":"Theme","Según el sistema":"Follow the system","Tema claro":"Light theme","Tema oscuro":"Dark theme","Qué se ilumina mientras suena: cada acorde, o solo la sección entera — en directo, si la banda no va clavada al clic, la sección es más fiable que el acorde exacto":"What lights up during playback: each chord, or just the whole section — live, if the band isn't locked to the click, the section is more reliable than the exact chord","Resaltar al reproducir":"Highlight during playback","En el modo directo, aunque NO le des a reproducir, la pantalla va bajando sola, sección a sección, desde que la canción sale en pantalla. «Al tempo» usa los compases y las repeticiones de cada sección con el tempo de la canción; «cada N s» da el mismo tiempo a cada vuelta de cada sección. Si se adelanta o se atrasa, toca la sección que suena en la tira de abajo y sigue desde ahí.":"In live mode, even if you DON'T press play, the screen scrolls down by itself, section by section, from the moment the song appears. “At tempo” uses each section's bars and repeats with the song's tempo; “every N s” gives the same time to each pass of each section. If it runs ahead or behind, tap the section that is sounding on the strip below and it continues from there.","Reglas palabra → color para pintar de golpe las secciones de tus canciones":"Word → colour rules to paint the sections of your songs in one go","Abrir el manual de GuitarStudio":"Open the GuitarStudio manual","manual":"manual","Volver al estudio":"Back to the studio","Acordes: la rejilla de la canción. Se guarda con cada canción":"Chords: the song grid. Saved with each song","Letra: la letra de la sección que suena. Se guarda con cada canción":"Lyrics: the lyrics of the section that is sounding. Saved with each song","Letra":"Lyrics","Reproducir / parar":"Play / stop","Vista simple / diagramas":"Simple view / diagrams","Ver también las secciones ocultas":"Also show the hidden sections","compón · ensaya · toca":"compose · rehearse · play","Sin título":"Untitled","Guardar":"Save","letra":"lyrics","directo":"live","BIBLIOTECA":"LIBRARY","Nueva":"New","Archivo":"File","Editar":"Edit","Imágenes":"Images","salir":"exit","todas":"all","vista":"view","simple (chuleta)":"simple (cheat sheet)","con diagramas":"with diagrams","tema":"theme","blanco":"white","negro":"black","ancho":"width","nitidez":"sharpness","destino":"destination","ZIP (descargas)":"ZIP (downloads)","Exportar":"Export","nombre de cada imagen:":"name of each image:","Nº-Canción-Tono.png":"No-Song-Key.png","· el número sigue el orden del set":"· the number follows the set order","círculo de quintas · tonalidad":"circle of fifths · key","Toque = ver los voicings · doble toque = cambiar a esa tonalidad (anillo exterior = mayor · anillo medio = menor)":"Tap = see the voicings · double tap = change to that key (outer ring = major · middle ring = minor)","leyenda":"legend","trucos de composición":"songwriting tricks","acordes de la escala":"chords of the scale","voicings del acorde":"chord voicings","diapasón · intervalos desde la tónica":"fretboard · intervals from the tonic","toca una nota del mástil":"tap a note on the neck","escala":"scale","— todas las notas":"— all notes","la de la canción":"the song's","mayor (jónico)":"major (Ionian)","menor natural (eólico)":"natural minor (Aeolian)","menor armónica":"harmonic minor","pentatónica mayor":"major pentatonic","pentatónica menor":"minor pentatonic","blues (con blue note)":"blues (with blue note)","dórico":"Dorian","frigio":"Phrygian","lidio":"Lydian","mixolidio":"Mixolydian","locrio":"Locrian","acorde":"chord","clic":"click","= escuchar ·":"= listen ·","doble clic":"double-click","= esa nota pasa a ser la tónica (modular) · la caja lisa es la nota, la de color su grado":"= that note becomes the tonic (modulate) · the plain box is the note, the coloured one its degree","dibujar un lick · solo (diagrama para la canción)":"draw a lick · solo (diagram for the song)","toca la rejilla para poner o quitar notas ·":"tap the grid to add or remove notes ·","arrastra":"drag","una nota para moverla ·":"a note to move it ·","en una nota, flecha, slide, bend o grupo = borrarlo (con":"on a note, arrow, slide, bend or group = delete it (with",", los toques seguidos sobre la nota cambian el bend; para quitarlo, doble clic en su etiqueta) · flecha,":", repeated taps on the note change the bend; to remove it, double-click its label) · arrow,",": toca dos notas ·":": tap two notes ·",": toca una nota (½ → 1 → 1½ tono → sin bend) ·":": tap a note (½ → 1 → 1½ step → no bend) ·","agrupar":"group",": toca las notas y pulsa «cerrar grupo» · fuera de la rejilla = nota desplazada; con «pos» 1, encima de la cejuela = al aire ·":": tap the notes and press “close group” · outside the grid = shifted note; with “pos” 1, above the nut = open string ·","deshace el dibujo":"undoes the drawing","compacto":"compact","transponer":"transpose","agregar sección:":"add section:","Canción anterior (del set activo o de la biblioteca)":"Previous song (from the active set or the library)","Canción siguiente (del set activo o de la biblioteca)":"Next song (from the active set or the library)","sección":"section","Agregar una sección después de la activa (luego se renombra desde su menú)":"Add a section after the active one (rename it later from its menu)","clic en «×N» = duración del acorde (compases o tiempos) ·":"click “×N” = chord duration (bars or beats) ·","= silencio ·":"= rest ·","salta de línea · arrastra para reordenar":"breaks the line · drag to reorder","acordes":"chords","pegar letra…":"paste lyrics…","Toca una sección para activarla y otra vez sobre el texto para escribir · lo que se repite (×N) se escribe una vez · la cadena enlaza o desvincula la letra de otras secciones":"Tap a section to activate it and again on the text to type · what repeats (×N) is written once · the chain links or unlinks the lyrics with other sections","Toca un acorde de la sección y luego la sílaba donde entra · arrástralo para moverlo · tócalo para afinar su sitio (◀ ▶) o quitarlo ·":"Tap a chord of the section and then the syllable where it comes in · drag it to move it · tap it to fine-tune its place (◀ ▶) or remove it ·","escribe la letra":"writes the lyrics","Manual de GuitarStudio":"GuitarStudio manual","Reproducir":"Play","ritmo":"rhythm","compás":"time","batería":"drums","pop 80":"80s pop","rock rápido (movida)":"fast rock (movida)","medio tiempo":"mid-tempo","balada":"ballad","vals (3/4)":"waltz (3/4)","oír el estilo":"hear the style","bajo":"bass","con el bombo":"with the kick drum","una nota por acorde":"one note per chord","negras":"quarter notes","corcheas":"eighth notes","fundamental y quinta":"root and fifth","cuenta de entrada":"count-in","bucle":"loop","metrónomo":"metronome","ajustes":"settings","volumen":"volume","mezcla":"mix","guitarra":"guitar","ataque":"attack","sonido":"sound","cuerda":"string","clásico":"classic","sala":"room","pantalla":"display","· de este aparato":"· for this device","claro":"light","oscuro":"dark","resaltar":"highlight","cada acorde":"each chord","la sección":"the section","solo la sección":"just the section","avance en el directo":"auto-advance in live mode","solo al reproducir":"only during playback","sin reproducir · al tempo":"without playing · at tempo","sin reproducir · cada 10 s":"without playing · every 10 s","sin reproducir · cada 15 s":"without playing · every 15 s","sin reproducir · cada 20 s":"without playing · every 20 s","sin reproducir · cada 30 s":"without playing · every 30 s","sin reproducir · cada 45 s":"without playing · every 45 s","sin reproducir · cada 60 s":"without playing · every 60 s","secciones":"sections","colores automáticos…":"automatic colours…","desliza para cambiar de canción":"swipe to change song","Cambios sin guardar":"Unsaved changes","Cancelar":"Cancel","Descartar":"Discard","Guardar y seguir":"Save and continue","Idioma":"Language","idioma":"language","Si GuitarStudio te sirve, puedes apoyarlo con una donación":"If GuitarStudio is useful to you, you can support it with a donation","apoyar GuitarStudio":"support GuitarStudio","y":"and"};/*@I18N_HTML@*/
+const I18N_HTML={"reproducción en el directo": "playback in live mode", "al pulsar ▶": "when you press ▶", "reproducción automática · al tempo": "automatic playback · at tempo", "reproducción automática · 10 s por sección": "automatic playback · 10 s per section", "reproducción automática · 15 s por sección": "automatic playback · 15 s per section", "reproducción automática · 20 s por sección": "automatic playback · 20 s per section", "reproducción automática · 30 s por sección": "automatic playback · 30 s per section", "reproducción automática · 45 s por sección": "automatic playback · 45 s per section", "reproducción automática · 60 s por sección": "automatic playback · 60 s per section", "En el modo directo la canción se reproduce SIN SONIDO: se iluminan los acordes, la pantalla baja y la letra sube al ritmo de la canción. «Al pulsar ▶»: empieza cuando lo tocas. «Reproducción automática»: empieza sola en cuanto la canción sale en pantalla (con la cuenta de entrada, si está puesta); «al tempo» usa el tempo de la canción y «N s por sección» da ese tiempo a cada vuelta de cada sección. Si se adelanta o se atrasa, toca en la tira de abajo la sección que suena y sigue desde ahí.": "In live mode the song plays WITHOUT SOUND: chords light up, the screen scrolls and the lyrics move up in time with the song. “When you press ▶”: it starts when you tap it. “Automatic playback”: it starts by itself as soon as the song appears (with the count-in, if it is on); “at tempo” uses the song's tempo and “N s per section” gives that time to each pass of each section. If it runs ahead or behind, tap the section that is sounding on the strip below and it carries on from there.","Canción anterior del set":"Previous song in the set","Canción anterior":"Previous song","Mis canciones: sets, carpetas, archivo":"My songs: sets, folders, file","Canción siguiente del set":"Next song in the set","Canción siguiente":"Next song","Guardar la canción actual (Ctrl+S)":"Save the current song (Ctrl+S)","Modo letra: la letra de la canción por secciones, con los acordes encima":"Lyrics mode: the song's lyrics by section, with the chords above","Modo directo: pantalla de escenario con botones grandes (también responde a pasapáginas Bluetooth y al teclado)":"Live mode: stage screen with big buttons (also responds to Bluetooth page-turners and the keyboard)","Canciones":"Songs","Cerrar (Esc)":"Close (Esc)","Nueva canción, set o carpeta":"New song, set or folder","Importar y exportar (.json) · imágenes del set":"Import and export (.json) · set images","Marcar canciones para moverlas, añadirlas a un set, duplicarlas, exportarlas o borrarlas · doble clic en un nombre = renombrar":"Check songs to move them, add them to a set, duplicate, export or delete them · double-click a name = rename","Salir (Esc)":"Exit (Esc)","La última nota que tocaste en el mástil":"The last note you played on the neck","Muestra solo las notas de una escala desde la tónica":"Shows only the notes of a scale from the tonic","modos":"modes","Resalta las notas de un acorde (su arpegio) y apaga las demás. «el que suena» lo sigue mientras reproduces la canción":"Highlights the notes of a chord (its arpeggio) and dims the rest. “the one sounding” follows it while the song plays","Cejilla: los acordes y los diagramas se cuentan desde ella. Toca para transponer o moverla":"Capo: chords and diagrams count from it. Tap to transpose or move it","Ocultar o mostrar los diagramas de acordes (vista compacta: solo nombre y grado)":"Hide or show the chord diagrams (compact view: just name and degree)","Transponer toda la canción (acordes, voicings y licks) y poner cejilla":"Transpose the whole song (chords, voicings and licks) and set a capo","transponer":"transpose","Coro, Verso, Solo…":"Chorus, Verse, Solo…","Agregar sección":"Add section","Ver u ocultar los acordes sobre la letra":"Show or hide the chords above the lyrics","Letra más pequeña":"Smaller text","Letra más grande":"Larger text","Transponer toda la canción y poner cejilla":"Transpose the whole song and set a capo","Pegar una canción con acordes (encima de la letra o ChordPro) para crearla, o solo la letra para repartirla por las secciones":"Paste a song with chords (above the lyrics or ChordPro) to create it, or just the lyrics to spread them over the sections","Capítulos del manual":"Manual chapters","Tempo, compás, batería y opciones de reproducción":"Tempo, time signature, drums and playback options","Cerrar":"Close","5 bpm menos":"5 bpm less","5 bpm más":"5 bpm more","Haz clic al ritmo para fijar el tempo":"Click in time to set the tempo","Estilo de batería de esta canción (se guarda con ella)":"Drum style of this song (saved with it)","Escucha el estilo elegido: un compás de cada nivel — 1 suave · 2 verso · 3 estribillo · 4 clímax — y luego el redoble y el final":"Hear the chosen style: one bar of each level — 1 soft · 2 verse · 3 chorus · 4 climax — and then the fill and the ending","Qué toca el bajo de esta canción (se guarda con ella). Siempre ataca al entrar cada acorde":"What the bass plays in this song (saved with it). It always hits when each chord comes in","Metrónomo":"Metronome","6/8: dos pulsos por compás, cada uno dividido en tres":"6/8: two pulses per bar, each split in three","12/8: cuatro pulsos por compás, cada uno dividido en tres (blues lento, shuffle)":"12/8: four pulses per bar, each split in three (slow blues, shuffle)","En 6/8 y 12/8 el tempo cuenta los pulsos (2 o 4 por compás), no cada corchea":"In 6/8 and 12/8 the tempo counts the pulses (2 or 4 per bar), not each eighth note","Activa o desactiva la batería":"Turn the drums on or off","Activa o desactiva la guitarra: apágala para tocar tú los acordes con la batería y el bajo (la canción sigue iluminándose y avanzando)":"Turn the guitar on or off: switch it off to play the chords yourself over the drums and bass (the song keeps lighting up and moving on)","Volumen y mezcla de metrónomo, batería, bajo y guitarra":"Volume and mix of metronome, drums, bass and guitar","Ajustes: sonido de la guitarra, tema, resaltado, avance del directo e idioma":"Settings: guitar sound, theme, highlighting, live auto-advance and language","Ajustes":"Settings","sonido de la guitarra":"guitar sound","Activa o desactiva el bajo: toca la fundamental de cada acorde (o su bajo, en acordes tipo D/F♯)":"Turn the bass on or off: it plays the root of each chord (or its bass note, in chords like D/F♯)","Deshacer el último cambio (Ctrl+Z)":"Undo the last change (Ctrl+Z)","Rehacer lo deshecho (Ctrl+Y)":"Redo (Ctrl+Y)","Ajustes: volumen, mezcla, sonido de la guitarra, tema, resaltado y avance del directo":"Settings: volume, mix, guitar sound, theme, highlighting and live auto-advance","Silenciado":"Muted","Volumen general":"Master volume","Silenciar / restablecer el volumen":"Mute / restore the volume","Volumen de la guitarra (acordes)":"Guitar volume (chords)","Volumen de la batería":"Drum volume","Volumen del bajo":"Bass volume","Volumen del metrónomo":"Metronome volume","Velocidad del rasgueo: izquierda = todas las cuerdas a la vez (plaqué), derecha = rasgueo lento":"Strum speed: left = all strings at once, right = slow strum","Caída máxima del rasgueo inicial de cada acorde: izquierda = corto y seco, derecha = largo. Los tiempos siguientes del acorde van en palm mute":"Maximum decay of each chord's first strum: left = short and dry, right = long. The following beats of the chord are palm-muted","Sonido de la guitarra — «cuerda»: cada nota se calcula como una cuerda pulsada, más real · «clásico»: el sonido de siempre (dos osciladores). De este aparato":"Guitar sound — “string”: each note is computed as a plucked string, more realistic · “classic”: the original sound (two oscillators). For this device","Sonido de la guitarra":"Guitar sound","Ambiente: un poco de reverberación de sala para la guitarra y la batería. A la izquierda del todo, apagado. De este aparato":"Room: a little room reverb for guitar and drums. All the way left, off. For this device","Tema":"Theme","Según el sistema":"Follow the system","Tema claro":"Light theme","Tema oscuro":"Dark theme","Qué se ilumina mientras suena: cada acorde, o solo la sección entera — en directo, si la banda no va clavada al clic, la sección es más fiable que el acorde exacto":"What lights up during playback: each chord, or just the whole section — live, if the band isn't locked to the click, the section is more reliable than the exact chord","Resaltar al reproducir":"Highlight during playback","En el modo directo, aunque NO le des a reproducir, la pantalla va bajando sola, sección a sección, desde que la canción sale en pantalla. «Al tempo» usa los compases y las repeticiones de cada sección con el tempo de la canción; «cada N s» da el mismo tiempo a cada vuelta de cada sección. Si se adelanta o se atrasa, toca la sección que suena en la tira de abajo y sigue desde ahí.":"In live mode, even if you DON'T press play, the screen scrolls down by itself, section by section, from the moment the song appears. “At tempo” uses each section's bars and repeats with the song's tempo; “every N s” gives the same time to each pass of each section. If it runs ahead or behind, tap the section that is sounding on the strip below and it continues from there.","Reglas palabra → color para pintar de golpe las secciones de tus canciones":"Word → colour rules to paint the sections of your songs in one go","Abrir el manual de GuitarStudio":"Open the GuitarStudio manual","manual":"manual","Volver al estudio":"Back to the studio","Acordes: la rejilla de la canción. Se guarda con cada canción":"Chords: the song grid. Saved with each song","Letra: la letra de la sección que suena. Se guarda con cada canción":"Lyrics: the lyrics of the section that is sounding. Saved with each song","Letra":"Lyrics","Reproducir / parar":"Play / stop","Vista simple / diagramas":"Simple view / diagrams","Ver también las secciones ocultas":"Also show the hidden sections","compón · ensaya · toca":"compose · rehearse · play","Sin título":"Untitled","Guardar":"Save","letra":"lyrics","directo":"live","BIBLIOTECA":"LIBRARY","Nueva":"New","Archivo":"File","Editar":"Edit","Imágenes":"Images","salir":"exit","todas":"all","vista":"view","simple (chuleta)":"simple (cheat sheet)","con diagramas":"with diagrams","tema":"theme","blanco":"white","negro":"black","ancho":"width","nitidez":"sharpness","destino":"destination","ZIP (descargas)":"ZIP (downloads)","Exportar":"Export","nombre de cada imagen:":"name of each image:","Nº-Canción-Tono.png":"No-Song-Key.png","· el número sigue el orden del set":"· the number follows the set order","círculo de quintas · tonalidad":"circle of fifths · key","Toque = ver los voicings · doble toque = cambiar a esa tonalidad (anillo exterior = mayor · anillo medio = menor)":"Tap = see the voicings · double tap = change to that key (outer ring = major · middle ring = minor)","leyenda":"legend","trucos de composición":"songwriting tricks","acordes de la escala":"chords of the scale","voicings del acorde":"chord voicings","diapasón · intervalos desde la tónica":"fretboard · intervals from the tonic","toca una nota del mástil":"tap a note on the neck","escala":"scale","— todas las notas":"— all notes","la de la canción":"the song's","mayor (jónico)":"major (Ionian)","menor natural (eólico)":"natural minor (Aeolian)","menor armónica":"harmonic minor","pentatónica mayor":"major pentatonic","pentatónica menor":"minor pentatonic","blues (con blue note)":"blues (with blue note)","dórico":"Dorian","frigio":"Phrygian","lidio":"Lydian","mixolidio":"Mixolydian","locrio":"Locrian","acorde":"chord","clic":"click","= escuchar ·":"= listen ·","doble clic":"double-click","= esa nota pasa a ser la tónica (modular) · la caja lisa es la nota, la de color su grado":"= that note becomes the tonic (modulate) · the plain box is the note, the coloured one its degree","dibujar un lick · solo (diagrama para la canción)":"draw a lick · solo (diagram for the song)","toca la rejilla para poner o quitar notas ·":"tap the grid to add or remove notes ·","arrastra":"drag","una nota para moverla ·":"a note to move it ·","en una nota, flecha, slide, bend o grupo = borrarlo (con":"on a note, arrow, slide, bend or group = delete it (with",", los toques seguidos sobre la nota cambian el bend; para quitarlo, doble clic en su etiqueta) · flecha,":", repeated taps on the note change the bend; to remove it, double-click its label) · arrow,",": toca dos notas ·":": tap two notes ·",": toca una nota (½ → 1 → 1½ tono → sin bend) ·":": tap a note (½ → 1 → 1½ step → no bend) ·","agrupar":"group",": toca las notas y pulsa «cerrar grupo» · fuera de la rejilla = nota desplazada; con «pos» 1, encima de la cejuela = al aire ·":": tap the notes and press “close group” · outside the grid = shifted note; with “pos” 1, above the nut = open string ·","deshace el dibujo":"undoes the drawing","compacto":"compact","transponer":"transpose","agregar sección:":"add section:","Canción anterior (del set activo o de la biblioteca)":"Previous song (from the active set or the library)","Canción siguiente (del set activo o de la biblioteca)":"Next song (from the active set or the library)","sección":"section","Agregar una sección después de la activa (luego se renombra desde su menú)":"Add a section after the active one (rename it later from its menu)","clic en «×N» = duración del acorde (compases o tiempos) ·":"click “×N” = chord duration (bars or beats) ·","= silencio ·":"= rest ·","salta de línea · arrastra para reordenar":"breaks the line · drag to reorder","acordes":"chords","pegar canción…":"paste song…","Toca una sección para activarla y otra vez sobre el texto para escribir · lo que se repite (×N) se escribe una vez · la cadena enlaza o desvincula la letra de otras secciones":"Tap a section to activate it and again on the text to type · what repeats (×N) is written once · the chain links or unlinks the lyrics with other sections","Toca un acorde de la sección y luego la sílaba donde entra · arrástralo para moverlo · tócalo para afinar su sitio (◀ ▶) o quitarlo ·":"Tap a chord of the section and then the syllable where it comes in · drag it to move it · tap it to fine-tune its place (◀ ▶) or remove it ·","escribe la letra":"writes the lyrics","Manual de GuitarStudio":"GuitarStudio manual","Reproducir":"Play","ritmo":"rhythm","compás":"time","batería":"drums","pop 80":"80s pop","rock rápido (movida)":"fast rock (movida)","medio tiempo":"mid-tempo","balada":"ballad","vals (3/4)":"waltz (3/4)","oír el estilo":"hear the style","bajo":"bass","con el bombo":"with the kick drum","una nota por acorde":"one note per chord","negras":"quarter notes","corcheas":"eighth notes","fundamental y quinta":"root and fifth","cuenta de entrada":"count-in","bucle":"loop","metrónomo":"metronome","ajustes":"settings","volumen":"volume","mezcla":"mix","guitarra":"guitar","ataque":"attack","sonido":"sound","cuerda":"string","clásico":"classic","sala":"room","pantalla":"display","· de este aparato":"· for this device","claro":"light","oscuro":"dark","resaltar":"highlight","cada acorde":"each chord","la sección":"the section","solo la sección":"just the section","avance en el directo":"auto-advance in live mode","solo al reproducir":"only during playback","sin reproducir · al tempo":"without playing · at tempo","sin reproducir · cada 10 s":"without playing · every 10 s","sin reproducir · cada 15 s":"without playing · every 15 s","sin reproducir · cada 20 s":"without playing · every 20 s","sin reproducir · cada 30 s":"without playing · every 30 s","sin reproducir · cada 45 s":"without playing · every 45 s","sin reproducir · cada 60 s":"without playing · every 60 s","secciones":"sections","colores automáticos…":"automatic colours…","desliza para cambiar de canción":"swipe to change song","Cambios sin guardar":"Unsaved changes","Cancelar":"Cancel","Descartar":"Discard","Guardar y seguir":"Save and continue","Idioma":"Language","idioma":"language","Si GuitarStudio te sirve, puedes apoyarlo con una donación":"If GuitarStudio is useful to you, you can support it with a donation","apoyar GuitarStudio":"support GuitarStudio","y":"and"};/*@I18N_HTML@*/
 function i18nDom(root){
   if(LANG!=='en'||!root)return;
   const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),ns=[];
@@ -3223,7 +3342,7 @@ function renderPalette(){
   }).join('')+
   /* silencio / corte (N.C.): arrástralo a la progresión o tócalo para añadirlo a la sección activa */
   TR('<div class="palcol"><button class="pchip ncchip" draggable="true" data-nc="1" title="Silencio / corte (N.C.): sin acorde, corta todo lo que esté sonando. Arrástralo a la progresión o haz clic para añadirlo a la sección activa">','<div class="palcol"><button class="pchip ncchip" draggable="true" data-nc="1" title="Rest / cut (N.C.): no chord, cuts whatever is ringing. Drag it into the progression or click to add it to the active section">')+
-    TR('<span class="deg">corte</span><span class="nm">'+RESTICO()+'</span><span class="nts">silencio</span></button>','<span class="deg">corte</span><span class="nm">'+RESTICO()+'</span><span class="nts">rest</span></button>')+
+    TR('<span class="deg">corte</span><span class="nm">'+RESTICO()+'</span><span class="nts">silencio</span></button>','<span class="deg">cut</span><span class="nm">'+RESTICO()+'</span><span class="nts">rest</span></button>')+
     '<span class="fnlab ncfn">—</span></div>';
   palStrip();
 }
@@ -3237,6 +3356,7 @@ function palStrip(){
     PSTRIP.addEventListener('click',e=>{const b=e.target.closest('[data-si]');if(!b)return;e.stopPropagation();palStripPick(+b.dataset.si);});
     let raf=0;const upd=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;palStripPos();});};
     window.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);
+    PSTRIP.addEventListener('transitionend',upd); /* 2026-12-07: al compactarse, el título del grupo sube justo debajo (sin hueco) */
   }
   /* las mismas fichas y etiquetas de función que la paleta, con el silencio al final (2026-11-26: sin grados al engancharse) */
   PSTRIP.innerHTML='<div class="psrow">'+PALETTE.map((c,i)=>{const f=FUNCS[chordFunc(c)];
@@ -3329,30 +3449,30 @@ function buildTricks(){
   return {sec,bor,mod,pas,kc,T};
 }
 const PRESETS=[
-  {name:'I – V – vi – IV',seq:[1,5,6,4]},
-  {name:'I – IV – V',seq:[1,4,5,1]},
-  {name:'vi – IV – I – V',seq:[6,4,1,5]},
-  {name:TR('I – vi – IV – V (años 50)','I – vi – IV – V (50s)'),seq:[1,6,4,5]},
-  {name:'I – IV – vi – V',seq:[1,4,6,5]},
-  {name:'IV – V – iii – vi (J-pop)',seq:[4,5,3,6]},
-  {name:TR('I – vi – ii – V (vuelta)','I – vi – ii – V (turnaround)'),seq:[1,6,2,5]},
-  {name:TR('Canon de Pachelbel','Pachelbel\'s Canon'),seq:[1,5,6,3,4,1,4,5]},
-  {name:'I – ♭VII – IV – I (rock)',seq:[1,'bVII',4,1]},
-  {name:TR('I – iii – IV – iv (agridulce)','I – iii – IV – iv (bittersweet)'),seq:[1,3,4,'iv']},
-  {name:TR('Bajo que baja: I – V/7 – vi – vi/5 – IV','Descending bass: I – V/7 – vi – vi/5 – IV'),seq:[1,'V/7',6,'vi/5',4]},
-  {name:TR('Bajo pedal: I – IV/I – V/I – I','Pedal bass: I – IV/I – V/I – I'),seq:[1,'IV/1','V/1',1]},
-  {name:TR('Blues 12 compases','12-bar blues'),blues:true},
-  {name:TR('Cadencia andaluza','Andalusian cadence'),andaluza:true},
+  {g:'pop',name:'I – V – vi – IV',seq:[1,5,6,4]},
+  {g:'cla',name:'I – IV – V',seq:[1,4,5,1]},
+  {g:'pop',name:'vi – IV – I – V',seq:[6,4,1,5]},
+  {g:'pop',name:TR('I – vi – IV – V (años 50)','I – vi – IV – V (50s)'),seq:[1,6,4,5]},
+  {g:'pop',name:'I – IV – vi – V',seq:[1,4,6,5]},
+  {g:'pop',name:'IV – V – iii – vi (J-pop)',seq:[4,5,3,6]},
+  {g:'cla',name:TR('I – vi – ii – V (vuelta)','I – vi – ii – V (turnaround)'),seq:[1,6,2,5]},
+  {g:'cla',name:TR('Canon de Pachelbel','Pachelbel\'s Canon'),seq:[1,5,6,3,4,1,4,5]},
+  {g:'roc',name:'I – ♭VII – IV – I (rock)',seq:[1,'bVII',4,1]},
+  {g:'roc',name:TR('I – iii – IV – iv (agridulce)','I – iii – IV – iv (bittersweet)'),seq:[1,3,4,'iv']},
+  {g:'baj',name:TR('Bajo que baja: I – V/7 – vi – vi/5 – IV','Descending bass: I – V/7 – vi – vi/5 – IV'),seq:[1,'V/7',6,'vi/5',4]},
+  {g:'baj',name:TR('Bajo pedal: I – IV/I – V/I – I','Pedal bass: I – IV/I – V/I – I'),seq:[1,'IV/1','V/1',1]},
+  {g:'roc',name:TR('Blues 12 compases','12-bar blues'),blues:true},
+  {g:'roc',name:TR('Cadencia andaluza','Andalusian cadence'),andaluza:true},
   /* cadencias: finales de frase (pestaña «cadencias») */
-  {cad:1,name:TR('V – I · perfecta','V – I · perfect'),seq:[5,1],hint:TR('la más rotunda','the most final')},
-  {cad:1,name:TR('IV – I · plagal («amén»)','IV – I · plagal (“amen”)'),seq:[4,1],hint:TR('suave, de himno','gentle, hymn-like')},
-  {cad:1,name:TR('V – vi · rota','V – vi · deceptive'),seq:[5,6],hint:TR('engaña al oído: parece que acaba y sigue','fools the ear: it seems to end, then goes on')},
-  {cad:1,name:'ii – V – I',seq:[2,5,1],hint:TR('la del jazz y el pop','the jazz and pop one')},
-  {cad:1,name:TR('Vsus4 – V – I · retardo','Vsus4 – V – I · suspension'),seq:['Vsus4',5,1],hint:TR('aguanta la tensión un compás más','holds the tension one more bar')},
-  {cad:1,name:TR('iv – I · plagal menor','iv – I · minor plagal'),seq:['iv',1],hint:TR('agridulce, muy Beatles','bittersweet, very Beatles')},
-  {cad:1,name:'♭VII – I · rock',seq:['bVII',1],hint:TR('llega «por la puerta de atrás»','arrives “through the back door”')},
-  {cad:1,name:TR('♭VI – ♭VII – I · épica','♭VI – ♭VII – I · epic'),seq:['bVI','bVII',1],hint:TR('final de película','movie ending')},
-  {cad:1,name:TR('vi – ii – V7/vi – VI · picarda','vi – ii – V7/vi – VI · Picardy'),seq:[6,2,'V7/vi','VImaj'],hint:TR('en la menor relativa, y acaba en mayor','in the relative minor, ending in major')}
+  {cad:1,g:'cier',name:TR('V – I · perfecta','V – I · perfect'),seq:[5,1],hint:TR('la más rotunda','the most final')},
+  {cad:1,g:'cier',name:TR('IV – I · plagal («amén»)','IV – I · plagal (“amen”)'),seq:[4,1],hint:TR('suave, de himno','gentle, hymn-like')},
+  {cad:1,g:'sorp',name:TR('V – vi · rota','V – vi · deceptive'),seq:[5,6],hint:TR('engaña al oído: parece que acaba y sigue','fools the ear: it seems to end, then goes on')},
+  {cad:1,g:'cier',name:'ii – V – I',seq:[2,5,1],hint:TR('la del jazz y el pop','the jazz and pop one')},
+  {cad:1,g:'sorp',name:TR('Vsus4 – V – I · retardo','Vsus4 – V – I · suspension'),seq:['Vsus4',5,1],hint:TR('aguanta la tensión un compás más','holds the tension one more bar')},
+  {cad:1,g:'cier',name:TR('iv – I · plagal menor','iv – I · minor plagal'),seq:['iv',1],hint:TR('agridulce, muy Beatles','bittersweet, very Beatles')},
+  {cad:1,g:'epi',name:'♭VII – I · rock',seq:['bVII',1],hint:TR('llega «por la puerta de atrás»','arrives “through the back door”')},
+  {cad:1,g:'epi',name:TR('♭VI – ♭VII – I · épica','♭VI – ♭VII – I · epic'),seq:['bVI','bVII',1],hint:TR('final de película','movie ending')},
+  {cad:1,g:'sorp',name:TR('vi – ii – V7/vi – VI · picarda','vi – ii – V7/vi – VI · Picardy'),seq:[6,2,'V7/vi','VImaj'],hint:TR('en la menor relativa, y acaba en mayor','in the relative minor, ending in major')}
 ];
 function presetChords(p){
   const k=keyObj(),dia=majDiatonic();let T=null;
@@ -3368,39 +3488,124 @@ function presetNames(p){
   return L.map(c=>c.label).join(' ');
 }
 let TTAB='color';try{TTAB=STORE.getItem('gc-tricktab')||'color';}catch(e){}
-const TTABS=[['color','color'],['tension',TR('tensión','tension')],['cad',TR('cadencias','cadences')],['prog',TR('progresiones','progressions')]];
+/* pestaña → color del cable y de sus cajas (2026-12-07) */
+const TTABS=[['color','color','var(--g4)'],['tension',TR('tensión','tension'),'var(--g1)'],['cad',TR('cadencias','cadences'),'var(--g2)'],['prog',TR('progresiones','progressions'),'var(--g5)']];
+/* sección elegida en cada pestaña (gc-tricksec = {pestaña: sección}) */
+let TSEC={};try{TSEC=JSON.parse(STORE.getItem('gc-tricksec')||'{}')||{};}catch(e){}
+const TSEC_DEF={color:'bor',tension:'sec',cad:'cier',prog:'pop'};
+function trickSecs(t){
+  const add=TR(' Un toque la añade a la sección activa.',' One tap adds it to the active section.');
+  const addp=TR(' Un toque las añade a la sección activa, en la tonalidad elegida.',' One tap adds them to the active section, in the chosen key.');
+  const pg=g=>PRESETS.filter(p=>p.g===g);
+  return {
+    color:[
+      {id:'rel',n:TR('Menor relativa','Relative minor'),full:TR('Ver como menor relativa','View as relative minor'),tog:1,
+        hint:TR('Mismos acordes, otro centro: la canción suena melancólica. Añade el V de la menor armónica para tensión clásica.','Same chords, different centre: the song sounds melancholic. Add the V of the harmonic minor for classic tension.')},
+      {id:'bor',n:TR('Préstamos del menor','Borrowed from minor'),full:TR('Préstamos del menor paralelo','Borrowed from the parallel minor'),ch:t.bor,
+        hint:TR('Acordes «robados» a la menor con la misma tónica. ♭VII y ♭VI suenan a rock épico; iv, agridulce; iiø, a balada.','Chords “borrowed” from the minor key with the same tonic. ♭VII and ♭VI sound like epic rock; iv, bittersweet; iiø, like a ballad.')},
+      {id:'mod',n:TR('Sabores modales','Modal flavours'),full:TR('Sabores modales','Modal flavours'),ch:t.mod,
+        hint:TR('Cambian una sola nota de la escala: II mayor da brillo (lidio), v menor relaja la dominante (mixolidio), ♭II oscurece (frigio).','They change a single note of the scale: major II adds brightness (Lydian), minor v relaxes the dominant (Mixolydian), ♭II darkens (Phrygian).')}],
+    tension:[
+      {id:'sec',n:TR('Dominantes secundarias','Secondary dominants'),full:TR('Dominantes secundarias','Secondary dominants'),ch:t.sec,
+        hint:TR('Un acorde de 7ª que «apunta» al siguiente. Ponlo justo antes de su destino: V7/ii → ii, V7/V → V…','A 7th chord that “points” to the next one. Put it right before its target: V7/ii → ii, V7/V → V…')},
+      {id:'pas',n:TR('Sustitutos y de paso','Substitutes & passing'),full:TR('Sustitutos y acordes de paso','Substitutes and passing chords'),ch:t.pas,
+        hint:TR('Justo antes de su destino: subV7 baja medio tono hasta el I; cada °7 sube medio tono al acorde que marca su color; Vsus4 retrasa la llegada al V.','Right before their target: subV7 drops a half step to the I; each °7 rises a half step to the chord its colour marks; Vsus4 delays the arrival on the V.')},
+      {id:'kc',n:TR('Cambio de tono','Key change'),full:TR('Cambio de tonalidad (el «camionero»)','Key change (the “truck driver\'s gear change”)'),ch:t.kc,
+        hint:TR('Para subir el último estribillo: toca este 7 justo antes y empieza el estribillo en la tonalidad nueva (+1 tono o +½).','To lift the last chorus: play this 7 right before and start the chorus in the new key (+1 whole step or +½).')}],
+    cad:[
+      {id:'cier',n:TR('Cierran','Closing'),full:TR('Cadencias que cierran','Cadences that close'),pr:pg('cier'),
+        hint:TR('Acaban la frase en casa: al final de un verso o del estribillo.','They end the phrase at home: at the end of a verse or chorus.')+add},
+      {id:'sorp',n:TR('Sorprenden','Surprising'),full:TR('Cadencias que sorprenden','Cadences that surprise'),pr:pg('sorp'),
+        hint:TR('Parece que la frase acaba… y no: engañan al oído, retrasan la llegada o cambian de color en el último momento.','It seems the phrase is ending… and it isn’t: they fool the ear, delay the arrival or change colour at the last moment.')+add},
+      {id:'epi',n:TR('Épicas','Epic'),full:TR('Cadencias épicas','Epic cadences'),pr:pg('epi'),
+        hint:TR('Llegan al I desde acordes prestados del menor: suenan a rock y a final de película.','They reach the I from chords borrowed from the minor: they sound like rock and movie endings.')+add}],
+    prog:[
+      {id:'pop',n:'Pop',full:TR('Progresiones pop','Pop progressions'),pr:pg('pop'),
+        hint:TR('Las de mil canciones: cuatro acordes que se repiten en bucle.','The ones behind a thousand songs: four chords looping round.')+addp},
+      {id:'cla',n:TR('Clásicas','Classics'),full:TR('Progresiones clásicas','Classic progressions'),pr:pg('cla'),
+        hint:TR('Las bases de siempre: la del rock and roll, la vuelta del jazz y el Canon.','The old foundations: the rock and roll one, the jazz turnaround and the Canon.')+addp},
+      {id:'baj',n:TR('Bajo que se mueve','Moving bass'),full:TR('Con el bajo en movimiento','With a moving bass'),pr:pg('baj'),
+        hint:TR('El bajo camina (o se queda quieto) mientras los acordes cambian por encima: suena a balada y a Beatles.','The bass walks (or stays put) while the chords change above it: it sounds like a ballad, very Beatles.')+addp},
+      {id:'roc',n:TR('Rock, blues, flamenco','Rock, blues, flamenco'),full:TR('Rock, blues y flamenco','Rock, blues and flamenco'),pr:pg('roc'),
+        hint:TR('El ♭VII del rock, el iv agridulce, los 12 compases del blues y la cadencia andaluza.','The rock ♭VII, the bittersweet iv, the 12-bar blues and the Andalusian cadence.')+addp}]
+  };
+}
+let TKLAST='',TKANIM=0,TKPLUG=null;
 function renderTricks(){
   const t=buildTricks();
   TRICKLIST=t.sec.concat(t.bor,t.mod,t.pas,t.kc);
   const chip=(c,brd)=>{const i=TRICKLIST.indexOf(c);
     return '<button class="tchip'+(c.trick==='bor'?' bor':'')+(isSel(c)?' sel':'')+'" draggable="true" data-reg="trk" data-idx="'+i+'" style="border-color:'+(brd||c.targetColor||c.color)+'" title="'+esc(c.label)+'"><span class="deg">'+esc(c.deg)+'</span><span class="nm">'+esc(c.label)+'</span></button>';};
-  const grp=(lab,hint,body)=>'<div class="trickgroup"><div class="tricklabel">'+lab+'</div>'+(hint?'<p class="trickhint">'+hint+'</p>':'')+body+'</div>';
   const row=L=>'<div class="trickrow">'+L.map(c=>chip(c)).join('')+'</div>';
   const pre=(L)=>'<div class="trickrow presets">'+L.map(p=>{const i=PRESETS.indexOf(p);
-    return '<button class="presetbtn" data-preset="'+i+'"'+(p.hint?' title="'+esc(p.hint)+'"':'')+'><b>'+esc(p.name)+'</b><small>'+esc(presetNames(p))+'</small></button>';}).join('')+'</div>';
+    return '<button class="presetbtn" data-preset="'+i+'"><b>'+esc(p.name)+'</b><small>'+esc(presetNames(p))+'</small>'+(p.hint?'<i>'+esc(p.hint)+'</i>':'')+'</button>';}).join('')+'</div>';
   if(!TTABS.some(x=>x[0]===TTAB))TTAB='color';
-  let h='<div class="ttabs" role="tablist">'+TTABS.map(([id,n])=>'<button type="button" role="tab" class="ttab'+(TTAB===id?' on':'')+'" data-ttab="'+id+'" aria-selected="'+(TTAB===id)+'">'+n+'</button>').join('')+'</div>';
-  if(TTAB==='color'){
-    h+='<div class="trickgroup"><label class="minortoggle"><input type="checkbox" id="minorview"'+(S.minorView?' checked':'')+TR('> Ver como menor relativa (','> View as relative minor (')+esc(nName(relMinorPc(),keyObj().flat))+'m)</label>'+
-       TR('<p class="trickhint">Mismos acordes, otro centro: la canción suena melancólica. Añade el V de la menor armónica para tensión clásica.</p></div>','<p class="trickhint">Same chords, different centre: the song sounds melancholic. Add the V of the harmonic minor for classic tension.</p></div>');
-    h+=grp(TR('Préstamos del menor paralelo','Borrowed from the parallel minor'),TR('Acordes «robados» a la menor con la misma tónica. ♭VII y ♭VI suenan a rock épico; iv, agridulce; iiø, a balada.','Chords “borrowed” from the minor key with the same tonic. ♭VII and ♭VI sound like epic rock; iv, bittersweet; iiø, like a ballad.'),row(t.bor));
-    h+=grp(TR('Sabores modales','Modal flavours'),TR('Cambian una sola nota de la escala: II mayor da brillo (lidio), v menor relaja la dominante (mixolidio), ♭II oscurece (frigio).','They change a single note of the scale: major II adds brightness (Lydian), minor v relaxes the dominant (Mixolydian), ♭II darkens (Phrygian).'),row(t.mod));
-  }else if(TTAB==='tension'){
-    h+=grp(TR('Dominantes secundarias','Secondary dominants'),TR('Un acorde de 7ª que «apunta» al siguiente. Ponlo justo antes de su destino: V7/ii → ii, V7/V → V…','A 7th chord that “points” to the next one. Put it right before its target: V7/ii → ii, V7/V → V…'),row(t.sec));
-    h+=grp(TR('Sustitutos y acordes de paso','Substitutes and passing chords'),TR('Justo antes de su destino: subV7 baja medio tono hasta el I; cada °7 sube medio tono al acorde que marca su color; Vsus4 retrasa la llegada al V.','Right before their target: subV7 drops a half step to the I; each °7 rises a half step to the chord its colour marks; Vsus4 delays the arrival on the V.'),row(t.pas));
-    h+=grp(TR('Cambio de tonalidad (el «camionero»)','Key change (the “truck driver\'s gear change”)'),TR('Para subir el último estribillo: toca este 7 justo antes y empieza el estribillo en la tonalidad nueva (+1 tono o +½).','To lift the last chorus: play this 7 right before and start the chorus in the new key (+1 whole step or +½).'),row(t.kc));
-  }else if(TTAB==='cad'){
-    h+=grp(TR('Finales de frase','Phrase endings'),TR('Cómo acaba una frase decide si «cierra» o pide seguir. Un clic añade la cadencia a la sección activa.','How a phrase ends decides whether it “closes” or asks to go on. One click adds the cadence to the active section.'),pre(PRESETS.filter(p=>p.cad)));
-  }else{
-    h+=grp(TR('Progresiones que funcionan','Progressions that work'),TR('Un clic las añade a la sección activa, en la tonalidad elegida. Debajo, los acordes que salen.','One click adds them to the active section, in the chosen key. Below, the resulting chords.'),pre(PRESETS.filter(p=>!p.cad)));
-  }
-  document.getElementById('tricks').innerHTML=h;
+  const SECS=trickSecs(t),L=SECS[TTAB];
+  let sec=L.find(x=>x.id===TSEC[TTAB])||L.find(x=>x.id===TSEC_DEF[TTAB])||L[0];
+  const col=TTABS.find(x=>x[0]===TTAB)[2],key=TTAB+'/'+sec.id,changed=key!==TKLAST,tabCh=TKLAST.split('/')[0]!==TTAB;
+  const host=document.getElementById('tricks'),old=host.querySelector('.tk');
+  const keepRail=old?old.querySelector('.tkrail').scrollTop:0,keepDet=old&&!changed?old.querySelector('.tkdin').scrollTop:0;
+  const relm=esc(nName(relMinorPc(),keyObj().flat))+'m';
+  let h='<div class="tk'+(TKLAST&&tabCh?' tkanim':'')+'" style="--c:'+col+'"><svg class="tkcable" aria-hidden="true"><path/></svg><div class="tkrail" role="tablist">';
+  TTABS.forEach(([id,n,c])=>{const on=id===TTAB;
+    h+='<button type="button" role="tab" class="tktab'+(on?' on':'')+'" data-ttab="'+id+'" aria-selected="'+on+'" style="--c:'+c+'"><i class="tksw"></i><span>'+n+'</span><span class="tkchev">'+ICO('chevron-down')+'</span></button>';
+    if(on)h+='<div class="tksecs">'+L.map(x=>'<button type="button" class="tksec'+(x===sec?' on':'')+'" data-tsec="'+x.id+'"'+(x.full!==x.n?' title="'+esc(x.full)+'"':'')+'>'+esc(x.n)+
+      (x.tog?'<span class="tkn'+(S.minorView?' on':'')+'">'+relm+'</span>':'<span class="tkn">'+(x.ch||x.pr).length+'</span>')+'<i class="tkjack"></i></button>').join('')+'</div>';
+  });
+  h+='</div><div class="tkdet"><i class="tkplug"></i><div class="tkdin"><div class="tkhead">'+esc(sec.full)+'</div>';
+  if(sec.tog)h+='<label class="minortoggle"><input type="checkbox" id="minorview"'+(S.minorView?' checked':'')+'> '+TR('Ver como menor relativa (','View as relative minor (')+relm+')</label><p class="trickhint">'+sec.hint+'</p>';
+  else h+='<p class="trickhint">'+sec.hint+'</p>'+(sec.ch?row(sec.ch):pre(sec.pr));
+  h+='</div></div></div>';
+  host.innerHTML=h;
+  const tk=host.firstChild;tk.querySelector('.tkrail').scrollTop=keepRail;tk.querySelector('.tkdin').scrollTop=keepDet;
+  if(changed&&TKLAST){const rl=tk.querySelector('.tkrail'),x=tk.querySelector('.tksec.on');
+    if(x&&rl.scrollHeight>rl.clientHeight){const r=x.getBoundingClientRect(),q=rl.getBoundingClientRect(); /* que se vea la elegida (solo el raíl, no la página) */
+      if(r.bottom>q.bottom)rl.scrollTop+=r.bottom-q.bottom+4;else if(r.top<q.top)rl.scrollTop-=q.top-r.top+4;}}
+  tkCable(changed&&!!TKLAST);
+  TKLAST=key;
 }
-document.getElementById('tricks').addEventListener('click',e=>{
-  const b=e.target.closest&&e.target.closest('[data-ttab]');if(!b)return;
-  TTAB=b.dataset.ttab;try{STORE.setItem('gc-tricktab',TTAB);}catch(er){}
-  renderTricks();
-});
+/* el cable: de la cajita elegida a la caja grande. Al lado (ancho) sale del borde derecho de la cajita y entra por el
+   izquierdo de la caja grande a su misma altura (dentro de la caja); debajo (móvil) cae desde la cajita. Se dibuja al
+   elegir otra sección (animado) y cada vez que algo cambia de tamaño (sin animar). */
+function tkCable(anim){
+  const tk=document.querySelector('#tricks .tk');if(!tk)return;
+  const j=tk.querySelector('.tksec.on .tkjack'),d=tk.querySelector('.tkdet'),p=tk.querySelector('.tkcable path'),pl=tk.querySelector('.tkplug');
+  if(!j||!d||!p||!pl)return;
+  const B=tk.getBoundingClientRect();if(!B.width||!B.height)return;
+  const J=j.getBoundingClientRect(),D=d.getBoundingClientRect(),R=tk.querySelector('.tkrail').getBoundingClientRect();
+  const x1=J.left+J.width/2-B.left;let y1=J.top+J.height/2-B.top,path,pt;
+  if(D.left>=J.right-2){
+    y1=Math.max(R.top-B.top+6,Math.min(R.bottom-B.top-6,y1)); /* si la cajita quedó fuera por el scroll del raíl */
+    const x2=D.left-B.left+1,y2=Math.max(D.top-B.top+16,Math.min(D.bottom-B.top-16,y1)),m=Math.max(10,(x2-x1)*.55);
+    path='M'+x1.toFixed(1)+' '+y1.toFixed(1)+' C'+(x1+m).toFixed(1)+' '+y1.toFixed(1)+' '+(x2-m).toFixed(1)+' '+y2.toFixed(1)+' '+x2.toFixed(1)+' '+y2.toFixed(1);
+    pt={l:-7,t:y2-(D.top-B.top)-6-1.5};
+  }else{
+    const x2=Math.max(D.left-B.left+16,Math.min(D.right-B.left-16,x1)),y2=D.top-B.top+1,m=Math.max(5,(y2-y1)*.55);
+    path='M'+x1.toFixed(1)+' '+y1.toFixed(1)+' C'+x1.toFixed(1)+' '+(y1+m).toFixed(1)+' '+x2.toFixed(1)+' '+(y2-m).toFixed(1)+' '+x2.toFixed(1)+' '+y2.toFixed(1);
+    pt={l:x2-(D.left-B.left)-6-1.5,t:-7};
+  }
+  p.setAttribute('d',path);
+  if(anim&&TKPLUG){pl.style.transition='none';pl.style.left=TKPLUG.l+'px';pl.style.top=TKPLUG.t+'px';pl.getBoundingClientRect();pl.style.transition='';}
+  pl.style.left=pt.l+'px';pl.style.top=pt.t+'px';TKPLUG=pt;
+  if(anim){const len=p.getTotalLength();p.style.transition='none';p.style.strokeDasharray=len;p.style.strokeDashoffset=len;p.getBoundingClientRect();
+    p.style.transition='stroke-dashoffset .35s cubic-bezier(.3,.7,.2,1)';p.style.strokeDashoffset='0';TKANIM=Date.now();}
+  else if(Date.now()-TKANIM<450&&p.style.strokeDasharray&&p.style.strokeDasharray!=='none')p.style.strokeDasharray=p.getTotalLength();
+  else{p.style.transition='none';p.style.strokeDasharray='none';p.style.strokeDashoffset='0';}
+}
+(()=>{
+  const host=document.getElementById('tricks');
+  host.addEventListener('click',e=>{
+    const b=e.target.closest&&e.target.closest('[data-ttab]');
+    if(b){if(b.dataset.ttab!==TTAB){TTAB=b.dataset.ttab;try{STORE.setItem('gc-tricktab',TTAB);}catch(er){}renderTricks();}return;}
+    const x=e.target.closest&&e.target.closest('[data-tsec]');
+    if(x){if(TSEC[TTAB]!==x.dataset.tsec){TSEC[TTAB]=x.dataset.tsec;try{STORE.setItem('gc-tricksec',JSON.stringify(TSEC));}catch(er){}renderTricks();}}
+  });
+  host.addEventListener('scroll',e=>{if(e.target.classList&&e.target.classList.contains('tkrail'))tkCable(false);},true);
+  let raf=0;const upd=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;tkCable(false);});};
+  if(window.ResizeObserver)new ResizeObserver(upd).observe(host);
+  window.addEventListener('resize',upd);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(upd);
+})();
 
 /* ════════ voicings panel ════════ */
 /* Agrupado por FORMA / zona del mástil (2026-10-09): abierto · raíz 6ª (forma E) · raíz 5ª (forma A) · raíz 4ª
@@ -3422,8 +3627,17 @@ function foldOpen(id,def){if(Object.prototype.hasOwnProperty.call(FOLDST,id))ret
 function foldSet(id,open){FOLDST[id]=open?1:0;try{STORE.setItem('gc-fold',JSON.stringify(FOLDST));}catch(e){}}
 document.querySelectorAll('details.fold[data-fold]').forEach(d=>{
   const id=d.dataset.fold;d.open=foldOpen(id,d.open);
-  d.addEventListener('toggle',()=>foldSet(id,d.open));
+  d.addEventListener('toggle',()=>{if(d._noSave){d._noSave=0;return;}foldSet(id,d.open);});
 });
+/* franja de arriba (≥1200, 2026-12-07): los trucos no se pliegan — no ahorraría alto (lo marca el círculo) y dejaría un
+   hueco; se abren sin cambiar lo que recuerdas para el móvil o la tableta en vertical */
+(()=>{
+  const mq=window.matchMedia('(min-width:1200px)'),d=document.querySelector('details.fold[data-fold="trucos"]');if(!d)return;
+  const fix=()=>{if(mq.matches&&!d.open){d._noSave=1;d.open=true;}};
+  d.querySelector('summary').addEventListener('click',e=>{if(mq.matches)e.preventDefault();});
+  if(mq.addEventListener)mq.addEventListener('change',fix);else if(mq.addListener)mq.addListener(fix);
+  fix();
+})();
 function vFam(v){const m=v._m;if(!m)return 'x';return m.fam!=='tri'&&m.z===0?'open':m.fam;}
 /* lo que la tensión añade o cambia respecto al acorde base: +7, +9, «4 en vez de 3»… */
 function vAdded(v,q){
@@ -3462,9 +3676,10 @@ function vMapHTML(fams){
       '<text x="'+(fx(n)+CW/2)+'" y="12" font-size="11.5" fill="var(--mut)" text-anchor="middle"'+mono+'>'+n+'</text>';});
   for(let n=1;n<=VMAX;n++)s+='<line x1="'+fx2(n)+'" y1="'+(TOP-3)+'" x2="'+fx2(n)+'" y2="'+H+'" stroke="var(--line)" stroke-width="1"/>';
   s+='<rect x="'+(NUT-2.5)+'" y="'+(TOP-3)+'" width="3" height="'+(H-TOP+3)+'" fill="var(--ink)"/>';
-  L.forEach((f,j)=>{const y=TOP+j*(LH+GP),x1=fx(f.lo)+1,x2=fx2(f.hi)-1;
-    s+='<g class="vmapbar" data-vjump="'+f.k+TR('"><title>Ir a ','"><title>Go to ')+esc(f.t+(f.sh||''))+'</title><rect x="'+x1+'" y="'+y+'" width="'+Math.max(x2-x1,20)+'" height="'+LH+'" fill="var(--ink)"/>'+
-      '<text x="'+(x1+6)+'" y="'+(y+13.6)+'" font-size="12" font-weight="700" fill="var(--panel)"'+mono+'>'+f.n+' · '+esc(f.bar)+'</text></g>';});
+  L.forEach((f,j)=>{const y=TOP+j*(LH+GP),tw=String(f.bar).length*7.3+12; /* la barra nunca más corta que su nombre */
+    const bw=Math.max(fx2(f.hi)-1-(fx(f.lo)+1),tw,20),x1=Math.min(fx(f.lo)+1,W-bw-1);
+    s+='<g class="vmapbar" data-vjump="'+f.k+TR('"><title>Ir a ','"><title>Go to ')+esc(f.t+(f.sh||''))+'</title><rect x="'+x1+'" y="'+y+'" width="'+bw+'" height="'+LH+'" fill="var(--ink)"/>'+
+      '<text x="'+(x1+6)+'" y="'+(y+13.6)+'" font-size="12" font-weight="700" fill="var(--panel)"'+mono+'>'+esc(f.bar)+'</text></g>';}); /* 2026-12-08 (Rodney): sin el «1 ·» del apartado: todas las formas son del 1 y cortaba el texto */
   return s+'</svg>';
 }
 /* Sistema CAGED: las 5 formas abiertas (C·A·G·E·D) como plantillas movibles. [cuerda de la raíz, trastes respecto a
@@ -5086,13 +5301,41 @@ function applyRoom(){
   try{roomIn.disconnect();}catch(e){}
   if(ROOM>0.005)roomIn.connect(roomOut._conv); /* a cero no gasta nada */
 }
+/* ── crujidos en el móvil (2026-12-10) ──
+   1) Margen: la mezcla llegaba a rozar el 100 % digital (y a veces lo pasaba) → recorte = crujido, aunque el volumen
+      del teléfono esté bajo (ese volumen va DESPUÉS). Ahora: un poco menos de nivel de entrada, un limitador de
+      verdad (rápido y duro, no un compresor suave) y, al final, un techo suave por si algo se escapa.
+   2) Trabajo: si el teléfono no llega a calcular el sonido a tiempo, se oyen chasquidos. Las notas cortadas ahora se
+      paran de verdad (srcStop), los filtros que barren se recalculan por bloques (kFilter) y los platos son muestras.
+   3) En pantallas táctiles el sonido se calcula con un poco más de colchón (latencyHint «balanced», ~20 ms). */
+function kFilter(){
+  const b=AC.createBiquadFilter();
+  try{b.frequency.automationRate='k-rate';b.Q.automationRate='k-rate';}catch(e){}
+  return b;
+}
+function srcStop(list,t){
+  if(!list)return;
+  for(const s of list){try{s.stop(Math.max(t,AC.currentTime));}catch(e){}}
+}
+function softCeil(){ /* techo suave: igual hasta −1,5 dB; por encima se curva hasta no pasar nunca de 1 */
+  const n=2048,c=new Float32Array(n),k=0.84;
+  for(let i=0;i<n;i++){const x=i/(n-1)*2-1,a=Math.abs(x);
+    c[i]=Math.sign(x)*(a<=k?a:k+(1-k)*Math.tanh((a-k)/(1-k)));}
+  return c;
+}
 function ac(){
   if(!AC){
-    AC=new (window.AudioContext||window.webkitAudioContext)();
+    const Ctx=window.AudioContext||window.webkitAudioContext;
+    const touch=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+    try{AC=new Ctx(touch?{latencyHint:'balanced'}:{latencyHint:'interactive'});}catch(e){AC=new Ctx();}
     master=AC.createGain();master.gain.value=S.vol;
     let out=AC.destination;
-    try{const lim=AC.createDynamicsCompressor();lim.threshold.value=-10;lim.knee.value=9;lim.ratio.value=6;lim.attack.value=0.004;lim.release.value=0.18;
-      lim.connect(AC.destination);out=lim;}catch(e){}
+    try{
+      const ceil=AC.createWaveShaper();ceil.curve=softCeil();ceil.oversample='none';ceil.connect(AC.destination);
+      const lim=AC.createDynamicsCompressor();lim.threshold.value=-6;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=0.001;lim.release.value=0.12;
+      lim.connect(ceil);
+      const trim=AC.createGain();trim.gain.value=0.8;trim.connect(lim);out=trim;
+    }catch(e){}
     master.connect(out);
     chordGain=AC.createGain();chordGain.gain.value=S.volChords;
     const b1=AC.createBiquadFilter();b1.type='peaking';b1.frequency.value=105;b1.Q.value=1.1;b1.gain.value=3;
@@ -5113,6 +5356,7 @@ function ac(){
       const sd=AC.createGain();sd.gain.value=0.5;drumGain.connect(sd);sd.connect(roomIn);
       applyRoom();
     }catch(e){roomIn=roomOut=null;}
+    try{metalPrep();}catch(e){}
   }
   if(AC.state==='suspended')AC.resume();
   return AC;
@@ -5167,7 +5411,7 @@ function playStringOsc(t,freq,str,pm){
   const o=AC.createOscillator();o.type='triangle';o.frequency.value=freq;
   const o2=AC.createOscillator();o2.type='sawtooth';o2.frequency.value=freq;o2.detune.value=4;
   const g2=AC.createGain();g2.gain.value=pm?0.18:0.28;
-  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.Q.value=pm?0.7:0.4;
+  const lp=kFilter();lp.type='lowpass';lp.Q.value=pm?0.7:0.4;
   if(pm){lp.frequency.setValueAtTime(1100,t);lp.frequency.exponentialRampToValueAtTime(260,t+0.12);}
   else{lp.frequency.setValueAtTime(3000,t);lp.frequency.exponentialRampToValueAtTime(650,t+Math.max(0.2,dur*0.75));}
   const g=AC.createGain(),peak=pm?0.14:0.2;
@@ -5176,13 +5420,13 @@ function playStringOsc(t,freq,str,pm){
   const cg=AC.createGain();
   o.connect(lp);o2.connect(g2);g2.connect(lp);lp.connect(g);g.connect(cg);cg.connect(chordGain);
   o.start(t);o2.start(t);o.stop(t+dur+0.05);o2.stop(t+dur+0.05);
-  return {cg,dur};
+  return {cg,dur,srcs:[o,o2]};
 }
 function playStringKS(t,freq,str,pm){
   const midi=Math.round(69+12*Math.log2(freq/440));
   const dur=pm?0.17:Math.max(0.25,S.sustain||1.7);
   const src=AC.createBufferSource();src.buffer=ksBuffer(midi);
-  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.Q.value=0.5;
+  const lp=kFilter();lp.type='lowpass';lp.Q.value=0.5;
   if(pm){lp.frequency.setValueAtTime(1500,t);lp.frequency.exponentialRampToValueAtTime(300,t+0.13);}
   else{lp.frequency.setValueAtTime(Math.min(9000,2600+freq*9),t);lp.frequency.exponentialRampToValueAtTime(Math.max(700,freq*2.2),t+Math.max(0.25,dur*0.8));}
   const g=AC.createGain(),peak=(pm?0.6:0.6)*(0.95+Math.random()*0.1); /* cada púa, un pelín distinta */
@@ -5192,7 +5436,7 @@ function playStringKS(t,freq,str,pm){
   const cg=AC.createGain();
   src.connect(lp);lp.connect(g);g.connect(cg);cg.connect(chordGain);
   src.start(t);src.stop(t+dur+0.05);
-  return {cg,dur};
+  return {cg,dur,srcs:[src]};
 }
 /* una nota de guitarra. str = nº de cuerda (0 = 6ª grave … 5 = 1ª aguda): UNA VOZ POR CUERDA,
    la nota nueva corta la que sonaba en esa cuerda, como en una guitarra de verdad.
@@ -5209,7 +5453,7 @@ function playString(t,freq,str,pm){
     const ng=AC.createGain();ng.gain.setValueAtTime(0.05,t);ng.gain.exponentialRampToValueAtTime(0.0001,t+0.025);
     n.connect(bp);bp.connect(ng);ng.connect(cg);n.start(t);n.stop(t+0.03);
   }
-  GV.push({start:t,end:t+dur+0.05,cut:cg,s:str});
+  GV.push({start:t,end:t+dur+0.05,cut:cg,s:str,srcs:v.srcs});
   if(GV.length>80){const now=AC.currentTime;for(let i=GV.length-1;i>=0;i--)if(GV[i].end<now)GV.splice(i,1);}
 }
 /* ── bajo (2026-11-12, Rodney: «un bajo que toque la fundamental del acorde, con controles como la batería») ──
@@ -5224,7 +5468,7 @@ function bassCut(t){
   for(let i=BV.length-1;i>=0;i--){const v=BV[i];
     if(v.end<AC.currentTime){BV.splice(i,1);continue;}
     if(v.cut||v.start>=t-1e-4)continue;
-    v.cut=true;v.cg.gain.setValueAtTime(1,t);v.cg.gain.linearRampToValueAtTime(0,t+0.014);}
+    v.cut=true;v.cg.gain.setValueAtTime(1,t);v.cg.gain.linearRampToValueAtTime(0,t+0.014);srcStop(v.srcs,t+0.024);}
 }
 function bassNote(t,midi,dur,vel){
   vel=vel==null?1:vel;bassCut(t);
@@ -5232,7 +5476,7 @@ function bassNote(t,midi,dur,vel){
   const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=f;
   const o2=AC.createOscillator();o2.type='sine';o2.frequency.value=f;
   const o3=AC.createOscillator();o3.type='triangle';o3.frequency.value=f*2;
-  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.Q.value=1.2;
+  const lp=kFilter();lp.type='lowpass';lp.Q.value=1.2;
   lp.frequency.setValueAtTime(Math.min(1500,f*16),t);lp.frequency.exponentialRampToValueAtTime(Math.max(190,f*3.4),t+0.18);
   const gs=AC.createGain();gs.gain.value=0.5;const g2=AC.createGain();g2.gain.value=0.8;const g3=AC.createGain();g3.gain.value=0.16;
   const g=AC.createGain(),pk=0.42*vel;
@@ -5243,7 +5487,7 @@ function bassNote(t,midi,dur,vel){
   const cg=AC.createGain();
   o.connect(gs);gs.connect(lp);o3.connect(g3);g3.connect(lp);lp.connect(g);o2.connect(g2);g2.connect(g);g.connect(cg);cg.connect(bassGain);
   [o,o2,o3].forEach(x=>{x.start(t);x.stop(t+d+0.25);});
-  BV.push({start:t,end:t+d+0.25,cg,cut:false});
+  BV.push({start:t,end:t+d+0.25,cg,cut:false,srcs:[o,o2,o3]});
 }
 /* nota del bajo de un acorde de la canción (clase de nota 0–11) y su quinta (justa, ♭5 o ♯5 según el acorde) */
 function bassPcOf(sl){
@@ -5293,6 +5537,7 @@ function cutWhere(test,t,fade){
     if(v.cutAt!=null||v.end<=t||v.start>=t-1e-4||!test(v))continue; /* ya cortada, ya acabada, o empieza después */
     v.cutAt=t;
     v.cut.gain.setValueAtTime(1,t);v.cut.gain.linearRampToValueAtTime(0,t+fade);
+    srcStop(v.srcs,t+fade+0.01); /* ya en silencio: deja de calcularse (antes seguía sonando «a cero» hasta su final) */
   }
 }
 /* el silencio (N.C.) corta todas las cuerdas en el instante t */
@@ -5353,7 +5598,7 @@ function hat(t,vol){vol=vol||0.22;
 let OHV=null; /* el último charles abierto, para cerrarlo */
 function chokeOH(t){
   if(!OHV||OHV.cut||OHV.start>=t-1e-4||OHV.end<=t)return;
-  OHV.cut=true;OHV.g.gain.setValueAtTime(1,t);OHV.g.gain.linearRampToValueAtTime(0,t+0.02);}
+  OHV.cut=true;OHV.g.gain.setValueAtTime(1,t);OHV.g.gain.linearRampToValueAtTime(0,t+0.02);srcStop([OHV.s],t+0.03);}
 function hatOpen(t,vol){vol=vol==null?1:vol;
   chokeOH(t);
   const s=dNoise(t,0.45);
@@ -5362,10 +5607,33 @@ function hatOpen(t,vol){vol=vol==null?1:vol;
   const g=AC.createGain();dEnv(g,t,0.2*vol,0.38);
   const cg=AC.createGain();
   s.connect(hp);hp.connect(pk);pk.connect(g);g.connect(cg);cg.connect(dOut());
-  OHV={g:cg,start:t,end:t+0.45,cut:false};}
-/* banco de ondas cuadradas desafinadas entre sí = sonido metálico (platos) */
+  OHV={g:cg,s,start:t,end:t+0.45,cut:false};}
+/* banco de ondas cuadradas desafinadas entre sí = sonido metálico (platos).
+   2026-12-10: las 6 cuadradas + su filtro se calculan UNA vez por plato en una muestra (METAL) y cada golpe es
+   solo esa muestra con su envolvente: el mismo sonido, con muchísimo menos trabajo para el móvil (cada charles
+   eran 8 piezas de sonido funcionando a la vez; el ride y el crash, casi 1 s cada uno). Mientras la muestra no
+   esté lista (los primeros milisegundos), suena como antes. */
+const METAL={buf:new Map(),busy:false};
+const METAL_KINDS=[[540,0.035,8200],[420,0.9,7000],[330,1.2,5500]]; /* charles · ride · crash */
+function metalPrep(){
+  if(METAL.busy||METAL.buf.size||!AC)return;
+  const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OAC)return;
+  METAL.busy=true;
+  METAL_KINDS.forEach(([base,dur,hpf])=>{
+    try{
+      const sr=AC.sampleRate,c=new OAC(1,Math.ceil(sr*(dur+0.05)),sr);
+      const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=hpf;hp.connect(c.destination);
+      [1,1.342,1.2312,1.6532,1.9523,2.1523].forEach(r=>{const o=c.createOscillator();o.type='square';o.frequency.value=base*r;o.connect(hp);o.start(0);});
+      const p=c.startRendering();
+      if(p&&p.then)p.then(b=>METAL.buf.set(base+'|'+dur+'|'+hpf,b)).catch(()=>{});
+      else c.oncomplete=e=>METAL.buf.set(base+'|'+dur+'|'+hpf,e.renderedBuffer);
+    }catch(e){}
+  });
+}
 function metal(t,base,dur,peak,hpf){
   const g=AC.createGain();dEnv(g,t,peak,dur);
+  const mb=METAL.buf.get(base+'|'+dur+'|'+hpf);
+  if(mb){const s=AC.createBufferSource();s.buffer=mb;s.connect(g);g.connect(dOut());s.start(t);s.stop(t+dur+0.05);return;}
   const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=hpf;
   hp.connect(g);g.connect(dOut());
   [1,1.342,1.2312,1.6532,1.9523,2.1523].forEach(r=>{
@@ -7161,13 +7429,372 @@ function lyDistribute(text){
       else if(p>0){const pr=lyBox(si,p-1);b.lyr=pr.lyr||'';b.lch=JSON.parse(JSON.stringify(pr.lch||[]));b.lk=pr.lk;}}});
   return blocks.length;
 }
+/* ════════ pegar canción (2026-12-08, Rodney: «solo el punto 3, aplícalo») ════════
+   Lo que se copia de una web de acordes o de un archivo ChordPro: encabezados («[Coro] x2», «Verso:», «ESTRIBILLO»,
+   {soc}…{eoc}), una línea de acordes con su frase debajo, o los acordes entre corchetes dentro de la frase
+   ([Am]Bajo la lluvia), y datos sueltos (título, tono, tempo, compás, cejilla).
+   · Canción nueva: cada línea de acordes es una línea de la sección (cada acorde = 1 compás) y su frase, una línea de
+     la letra, así que la regla de «un salto de línea por vuelta» sale sola. Las letras iguales quedan enlazadas.
+   · Solo la letra, en esta canción: lo de siempre (lyDistribute), sin las líneas de acordes. */
+const PS_KW='intro|introducci[oó]n|verso|verse|estrofa|coro|estribillo|chorus|refr[aã]o|refrain|puente|bridge|ponte|pre[- ]?coro|pre[- ]?estribillo|pre[- ]?chorus|prechorus|solo|outro|final|coda|interludio|interlude|instrumental|riff|break|tag';
+const PS_HEAD=new RegExp('^(?:'+PS_KW+')(?:\\s+(?:\\d{1,2}|[ivx]{1,4}|final|[ab]))?$','i');
+const PS_REP=/\s*[([]?\s*(?:[x×]\s*(\d{1,2})|(\d{1,2})\s*[x×]|(bis))\s*[)\]]?\s*$/i;
+const PS_MARK=/^[([]?\s*(?:[x×]\s*(\d{1,2})|(\d{1,2})\s*[x×]|(bis))\s*[)\]]?$/i;
+/* nombre de acorde que la app no sabe leer (se marca en rojo y se salta), para no confundirlo con una palabra */
+const PS_CHL=/^[A-G][#b♯♭]?(?:maj|min|dim|aug|sus|add|alt|m|M|°|º|ø|\+|-|\d|\(|\)|\/[A-G][#b♯♭]?|#|b|♯|♭|Δ)*$/;
+function psRep(t){const m=String(t).match(PS_REP);if(!m)return null;
+  return {n:Math.max(2,Math.min(12,m[3]?2:+(m[1]||m[2])||2)),rest:String(t).slice(0,m.index).trim()};}
+function psNorm(n){return String(n||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
+function psName(n){
+  n=String(n||'').replace(/[:.]+$/,'').trim().replace(/\s+/g,' ');
+  if(n===n.toUpperCase()&&n!==n.toLowerCase())n=n.toLowerCase(); /* «CORO FINAL» → «Coro final» */
+  return n.charAt(0).toUpperCase()+n.slice(1);
+}
+function psTok(w){
+  if(/^(?:\|{1,2}:?|:?\|{1,2}|\/|-|–|—|\.{1,3}|…|\*)$/.test(w))return {k:'sym'};
+  if(w==='%')return {k:'%'};
+  if(/^n\.?\s?c\.?$/i.test(w))return {k:'nc',n:w};
+  const v=w.replace(/^\((.+)\)$/,'$1'); /* (Am) de paso */
+  if(!/^(?:[A-G]|Do|Re|Mi|Fa|Sol|La|Si)/.test(v))return null; /* con mayúscula: «la la la» es letra */
+  const p=parseChordName(v);
+  if(p)return {k:'ch',p,n:v};
+  if(PS_CHL.test(v))return {k:'bad',n:v};
+  return null;
+}
+function psChordLine(t){
+  t=String(t||'').trim();
+  let rep=0;const r=psRep(t);if(r&&r.rest){rep=r.n;t=r.rest;}
+  const ws=t.replace(/\|/g,' | ').split(/\s+/).filter(Boolean);if(!ws.length)return null;
+  const toks=[];let real=0;
+  for(const w of ws){const k=psTok(w);if(!k)return null;toks.push(k);if(k.k!=='sym')real++;}
+  return real?{toks,rep}:null;
+}
+function psInline(t){
+  if(!/\[[^\]\n]+\]/.test(t))return null;
+  const toks=[],re=/\[([^\]\n]{1,20})\]/g;let ly='',last=0,m;
+  while((m=re.exec(t))){const k=psTok(m[1].trim());if(!k||k.k==='sym')return null;toks.push(k);ly+=t.slice(last,m.index);last=m.index+m[0].length;}
+  return {toks,ly:(ly+t.slice(last)).replace(/\s{2,}/g,' ').trim()};
+}
+function psHeadOut(name,rest){
+  let rep=1;const a=psRep(name);if(a&&a.rest){rep=a.n;name=a.rest;}
+  rest=String(rest||'').trim();const b=psRep(rest);if(b&&!b.rest){rep=b.n;rest='';}
+  return {name:psName(name),rep,rest};
+}
+function psHead(t){
+  let m=t.match(/^\[([^\]\n]{1,30})\]\s*(.*)$/);
+  if(m&&!psTok(m[1].trim()))return psHeadOut(m[1],m[2]);
+  m=t.match(/^([^:[\]{}|]{1,30}?)\s*:\s*(.*)$/);
+  if(m){const nm=(psRep(m[1])||{rest:m[1]}).rest||m[1];
+    if(PS_HEAD.test(nm.trim())||(m[2]&&psChordLine(m[2])&&!psChordLine(nm)))return psHeadOut(m[1],m[2]);}
+  const r=psRep(t),core=((r&&r.rest)||t).replace(/[.:]$/,'').trim();
+  if(PS_HEAD.test(core))return {name:psName(core),rep:r&&r.rest?r.n:1,rest:''};
+  return null;
+}
+function psTs(a,b){if(b===8&&(a===6||a===12))return {ts:a/3,cmp:true};if(b===4&&a>=2&&a<=4)return {ts:a,cmp:false};return null;}
+function psKeyOf(v){
+  v=String(v||'').trim().replace(/\s*(mayor|major)$/i,'').replace(/\s*(menor|minor)$/i,'m');
+  const p=parseChordName(v);if(!p)return null;
+  const minor=(FQI[p.q]||FQI['']).b==='min',pc=minor?modpc(p.pc+3):p.pc,ki=CIRCLE.findIndex(c=>c.pc===pc);
+  return ki<0?null:{ki,minor,from:'text'};
+}
+function psMeta(t,R){
+  let m;
+  if((m=t.match(/^(?:t[ií]tulo|title|canci[oó]n|song)\s*:\s*(.+)$/i))){if(!R.title)R.title=m[1].trim();return true;}
+  if((m=t.match(/^(?:tono|tonalidad|key|tom)\s*:?\s*((?:[A-G]|Do|Re|Mi|Fa|Sol|La|Si)[#b♯♭]?m?)(?:\s+(menor|minor|mayor|major))?$/i))){
+    const k=psKeyOf(m[1]+(/^m(en|in)/i.test(m[2]||'')?'m':''));if(k)R.key=k;return true;}
+  if((m=t.match(/^(?:cejilla|capo|capotraste)\b\D{0,14}(\d{1,2})\b/i))){R.capo=+m[1];return true;}
+  if((m=t.match(/^(?:tempo|bpm)\s*:?\s*(\d{2,3})\b/i)||t.match(/^(\d{2,3})\s*bpm$/i))){R.tempo=+m[1];return true;}
+  if((m=t.match(/^(?:comp[aá]s|time)\s*:?\s*(\d{1,2})\s*\/\s*(\d{1,2})$/i))){R.ts=psTs(+m[1],+m[2]);return true;}
+  return /^(?:artista|artist|autor|author|compositor|composer|[aá]lbum|afinaci[oó]n|tuning|ritmo|rasgueo|strumming|letra y m[uú]sica|by)\s*:/i.test(t);
+}
+function psDir(t,R,ctx){
+  const m=t.match(/^\{\s*([a-z_]+)\s*(?::\s*([^}]*?))?\s*\}$/i);if(!m)return false;
+  const d=m[1].toLowerCase(),v=(m[2]||'').trim();
+  if(d==='title'||d==='t'){if(!R.title)R.title=v;}
+  else if(d==='key'){const k=psKeyOf(v);if(k)R.key=k;}
+  else if(d==='tempo'){if(+v)R.tempo=+v;}
+  else if(d==='time'){const x=v.match(/(\d+)\s*\/\s*(\d+)/);if(x)R.ts=psTs(+x[1],+x[2]);}
+  else if(d==='capo'){if(+v)R.capo=+v;}
+  else if(/^(soc|start_of_chorus)$/.test(d))ctx.head(v||TR('Coro','Chorus'),1);
+  else if(/^(sov|start_of_verse)$/.test(d))ctx.head(v||TR('Verso','Verse'),1);
+  else if(/^(sob|start_of_bridge)$/.test(d))ctx.head(v||TR('Puente','Bridge'),1);
+  else if(/^(eoc|end_of_chorus|eov|end_of_verse|eob|end_of_bridge)$/.test(d))ctx.end();
+  else if(/^(c|comment|ci|comment_italic|cb|comment_box|highlight)$/.test(d)&&v){
+    const h=psHead(v);if(h)ctx.head(h.name,h.rep);
+    else if(v.length<=24&&!psChordLine(v)){const r=psRep(v);ctx.head((r&&r.rest)||v,r&&r.rest?r.n:1);}}
+  else if(d==='chorus')ctx.chorus();
+  else if(/^(sot|start_of_tab)$/.test(d))ctx.tab(true);
+  return true;
+}
+/* resaltado: mismas letras que el texto (fuente de ancho fijo), solo cambia el color */
+function psHlChords(raw){
+  let pre=raw,suf='';const r=raw.match(PS_REP);if(r&&r.index>0&&psChordLine(raw.slice(0,r.index))){pre=raw.slice(0,r.index);suf=raw.slice(r.index);const sp=suf.match(/^\s*/)[0];pre+=sp;suf=suf.slice(sp.length);}
+  return pre.replace(/[^\s|]+|\|/g,'\u0001$&\u0002').split(/(\u0001[^\u0002]*\u0002)/).map(x=>{
+    if(x.charAt(0)!=='\u0001')return esc(x);
+    const w=x.slice(1,-1),k=psTok(w);
+    return k&&k.k!=='sym'?'<span class="'+(k.k==='bad'?'u':'c')+'">'+esc(w)+'</span>':esc(w);
+  }).join('')+(suf?'<span class="x">'+esc(suf)+'</span>':'');
+}
+function psHlInline(raw){
+  return raw.replace(/\[([^\]\n]{1,20})\]/g,'\u0001$&\u0002').split(/(\u0001[^\u0002]*\u0002)/).map(x=>{
+    if(x.charAt(0)!=='\u0001')return esc(x);
+    const w=x.slice(1,-1),k=psTok(w.slice(1,-1).trim());
+    return '<span class="'+(k&&k.k==='bad'?'u':'c')+'">'+esc(w)+'</span>';}).join('');
+}
+function psHlHead(raw,h){
+  let body=raw,tail='';
+  if(h.rest){const i=raw.lastIndexOf(h.rest);if(i>0){body=raw.slice(0,i);tail=psHlChords(raw.slice(i));}}
+  const r=body.match(PS_REP);
+  const core=r&&r.index>0?body.slice(0,r.index):body,suf=r&&r.index>0?body.slice(r.index):'';
+  const lead=core.match(/^\s*/)[0];
+  const sp=suf.match(/^\s*/)[0];
+  return esc(lead)+'<span class="h">'+esc(core.slice(lead.length))+'</span>'+(suf?esc(sp)+'<span class="x">'+esc(suf.slice(sp.length))+'</span>':'')+tail;
+}
+function psSig(s){return s.rows.map(r=>r.toks.map(k=>k.k==='ch'?k.p.pc+'.'+k.p.q+'.'+k.p.bass:k.k==='bad'||k.k==='sym'?'':k.k).filter(Boolean).join(' ')+(r.lr>1?' x'+r.lr:'')).filter(Boolean).join('|');}
+function psLy(s){return s.rows.map(r=>r.ly).filter(Boolean).join('\n');}
+function psParse(text){
+  const R={secs:[],title:'',key:null,tempo:0,ts:null,capo:0,hl:[],bad:[]},hl=R.hl;
+  const L=String(text||'').replace(/\r\n?/g,'\n').replace(/\t/g,'    ').split('\n');
+  let cur=null,gap=true,tab=false;
+  const open=(name,rep,named)=>{cur={name:name||'',rep:rep||1,named:!!named,rows:[]};R.secs.push(cur);gap=false;};
+  const need=()=>{if(!cur||(gap&&cur.rows.length))open('',1,false);gap=false;};
+  const add=(toks,lr,ly,raw,hi)=>{need();cur.rows.push({toks,lr:lr||0,ly:ly||'',raw:raw||ly||'',hi});};
+  const ctx={head:(n,r)=>open(psName(n),r,true),end:()=>{cur=null;},tab:v=>{tab=v;},
+    chorus:()=>{const src=[...R.secs].reverse().find(s=>s.named&&/^(coro|estribillo|chorus|refr)/i.test(psNorm(s.name)));
+      if(src){R.secs.push({name:src.name,rep:src.rep,named:true,rows:src.rows.map(r=>Object.assign({},r,{hi:-1}))});cur=null;}}};
+  const lyricLine=t=>t&&!psChordLine(t)&&!psHead(t)&&!/^\{.*\}$/.test(t)&&!psInline(t)&&!psMeta(t,{})&&!PS_MARK.test(t);
+  for(let i=0;i<L.length;i++){
+    const raw=L[i],t=raw.trim();
+    if(!t){gap=true;hl.push(esc(raw));continue;}
+    if(tab){if(/^\{\s*(eot|end_of_tab)\s*\}$/i.test(t))tab=false;hl.push('<span class="s">'+esc(raw)+'</span>');continue;}
+    if(psDir(t,R,ctx)){hl.push('<span class="m">'+esc(raw)+'</span>');continue;}
+    if(psMeta(t,R)){hl.push('<span class="m">'+esc(raw)+'</span>');continue;}
+    if(/^[eBGDAEbgda]\s*[|:][-\d|hpbrsx/\\~^().*= ]{4,}$/.test(t)){hl.push('<span class="s">'+esc(raw)+'</span>');continue;} /* tablatura: no se usa */
+    const mk=t.match(PS_MARK);
+    if(mk){if(cur&&cur.rows.length)cur.rep=Math.max(2,Math.min(12,mk[3]?2:+(mk[1]||mk[2])));hl.push('<span class="x">'+esc(raw)+'</span>');continue;}
+    const h=psHead(t);
+    if(h){open(h.name,h.rep,true);hl.push(psHlHead(raw,h));
+      if(h.rest){const c=psChordLine(h.rest);if(c)add(c.toks,c.rep,'','',-1);}
+      continue;}
+    const c=psChordLine(t);
+    if(c){hl.push(psHlChords(raw));
+      const nx=L[i+1],nt=nx!=null?nx.trim():'';
+      if(lyricLine(nt)){hl.push(esc(nx));add(c.toks,c.rep,nt,nt,hl.length-1);i++;}
+      else add(c.toks,c.rep,'','',-1);
+      continue;}
+    const x=psInline(t);
+    if(x){hl.push(psHlInline(raw));add(x.toks,0,x.ly,t,hl.length-1);continue;}
+    hl.push(esc(raw));add([],0,t,t,hl.length-1);
+  }
+  R.secs=R.secs.filter(s=>s.rows.length);
+  /* título y artista sueltos al principio (1–3 líneas sin acordes, antes de la primera con acordes) */
+  const f=R.secs[0];
+  if(f&&!f.named&&f.rows.length<=3&&f.rows.every(r=>!r.toks.length&&r.ly.length<=60)&&R.secs.slice(1).some(s=>s.rows.some(r=>r.toks.length))){
+    if(!R.title)R.title=f.rows[0].ly;
+    f.rows.forEach(r=>{if(r.hi>=0)hl[r.hi]='<span class="m">'+hl[r.hi]+'</span>';});
+    R.secs.shift();
+  }
+  /* bloques sin encabezado: el nombre del bloque igual que ya salió (misma letra, o mismos acordes);
+     si no, Intro / Final / Instrumental (sin letra) o Coro (letra que se repite) / Verso */
+  const LK=R.secs.map(s=>lyKey(psLy(s)));
+  R.secs.forEach((s,i)=>{
+    s.auto=!s.named;if(s.named)return;
+    const ly=LK[i],cs=psSig(s);
+    let m=ly?R.secs.find((o,j)=>j!==i&&o.named&&LK[j]===ly):null;
+    if(!m&&cs)m=R.secs.find((o,j)=>j<i&&o.named&&psSig(o)===cs&&!!LK[j]===!!ly);
+    if(m)s.name=m.name;
+    else if(!ly)s.name=i===0?'Intro':i===R.secs.length-1?TR('Final','Outro'):'Instrumental';
+    else s.name=LK.filter(x=>x===ly).length>1?TR('Coro','Chorus'):TR('Verso','Verse');
+    s.named=true;
+  });
+  /* letra sin acordes de una sección que ya los tenía antes («Verso 2» escrito sin acordes): se copian */
+  const base=n=>psNorm(n).replace(/\s+(\d{1,2}|[ivx]{1,4})$/,'');
+  R.secs.forEach((s,i)=>{
+    if(s.rows.some(r=>r.toks.length)||!psLy(s))return;
+    const o=R.secs.slice(0,i).reverse().find(o=>base(o.name)===base(s.name)&&o.rows.some(r=>r.toks.length));
+    if(!o)return;
+    const ch=o.rows.filter(r=>r.toks.length),ly=s.rows.map(r=>r.ly);
+    s.rows=ch.map((r,k)=>({toks:r.toks,lr:r.lr,ly:ly[k]||'',raw:ly[k]||'',hi:-1})).concat(ly.slice(ch.length).map(l=>({toks:[],lr:0,ly:l,raw:l,hi:-1})));
+    s.from=o.name;
+  });
+  /* bloques seguidos con el mismo nombre y los mismos acordes: una sola sección ×N (cada vuelta con su letra) */
+  R.secs.forEach(s=>{s.passes=Array(s.rep).fill(psLy(s));});
+  for(let i=R.secs.length-1;i>0;i--){
+    const a=R.secs[i-1],b=R.secs[i],sa=psSig(a);
+    if(!sa||psNorm(a.name)!==psNorm(b.name)||sa!==psSig(b)||!!psLy(a)!==!!psLy(b)||a.passes.length+b.passes.length>12)continue;
+    a.passes=a.passes.concat(b.passes);a.rep=a.passes.length;if(b.from&&!a.from)a.from=b.from;R.secs.splice(i,1);
+  }
+  const bad=new Set();R.nCh=0;R.nLy=0;R.nLy0=0;
+  R.secs.forEach(s=>{
+    s.rows.forEach(r=>{r.toks.forEach(k=>{if(k.k==='ch'||k.k==='nc'||k.k==='%')R.nCh++;else if(k.k==='bad')bad.add(k.n);});if(r.ly&&!r.toks.length)R.nLy0++;});
+    s.passes.forEach((t,p)=>{if(t&&(p===0||lyKey(t)!==lyKey(s.passes[0])))R.nLy+=t.split('\n').length;}); /* las vueltas iguales no cuentan dos veces */
+  });
+  R.bad=[...bad];
+  R.guess=R.key?null:psKeyGuess(R);
+  return R;
+}
+/* la tonalidad que mejor encaja: acordes de la escala (con su tipo) + el primero y el último como reposo */
+function psKeyGuess(R){
+  const ch=[];R.secs.forEach(s=>s.rows.forEach(r=>r.toks.forEach(k=>{if(k.k==='ch')ch.push(k.p);})));
+  if(!ch.length)return null;
+  const DG={0:'maj',2:'min',4:'min',5:'maj',7:'maj',9:'min',11:'dim'},fam=p=>(FQI[p.q]||FQI['']).b;
+  let best=null;
+  CIRCLE.forEach((k,ki)=>{
+    let sc=0;
+    ch.forEach(p=>{const iv=modpc(p.pc-k.pc),f=fam(p);if(DG[iv]===(f==='dom7'?'maj':f))sc+=1;});
+    const rest=p=>{const iv=modpc(p.pc-k.pc),f=fam(p);return (iv===0&&f!=='min'&&f!=='dim')||(iv===9&&f==='min');};
+    if(rest(ch[0]))sc+=.75;if(rest(ch[ch.length-1]))sc+=.75;
+    if(!best||sc>best.sc+1e-9)best={ki,sc};
+  });
+  const k=CIRCLE[best.ki],vi=p=>modpc(p.pc-k.pc)===9&&fam(p)==='min';
+  return {ki:best.ki,minor:vi(ch[0])&&vi(ch[ch.length-1]),from:'guess'};
+}
+/* canción nueva en la biblioteca, como «＋ Nueva → Canción», ya con secciones, acordes y letra */
+function psCreate(R,name,folder){
+  stopPlay();
+  if(document.body.classList.contains('lyr')&&LY.edit!=null)lySave(LY.edit);
+  const g=R.key||R.guess;
+  if(g){S.key=g.ki;S.minorView=!!g.minor;} /* antes que los acordes: su grado (y su color) depende de la tonalidad */
+  if(R.ts){S.ts=R.ts.ts;S.cmp=R.ts.cmp;}
+  if(R.tempo)S.tempo=Math.max(30,Math.min(300,Math.round(R.tempo)));
+  const ids={},lid=t=>{const k=lyKey(t);return k?(ids[k]||(ids[k]=lyNewId())):undefined;};
+  S.sections=R.secs.map(s=>{
+    const slots=[];let prev=null;
+    s.rows.forEach(r=>{
+      const a=slots.length;
+      r.toks.forEach(k=>{
+        let sl=null;
+        if(k.k==='ch')sl=newSlot(findChord(k.p.pc,k.p.flat,k.p.q,k.p.bass,k.p.bflat));
+        else if(k.k==='nc')sl=newNC();
+        else if(k.k==='%'&&prev)sl=JSON.parse(JSON.stringify(prev));
+        if(sl){delete sl.br;delete sl.lr;slots.push(sl);prev=sl;}
+      });
+      if(slots.length>a){const z=slots[slots.length-1];z.br=true;if(r.lr>1)z.lr=Math.min(12,r.lr);}
+    });
+    if(slots.length)delete slots[slots.length-1].br;
+    const P=s.passes&&s.passes.length?s.passes:[''];
+    const sec={name:s.name,slots,note:'',repeat:Math.max(1,Math.min(12,P.length)),lyr:P[0]||'',lch:[]};
+    const k0=lid(sec.lyr);if(k0)sec.lk=k0;
+    if(P.length>1)sec.lyrs=P.slice(1).map(t=>{const o={lyr:t||'',lch:[]},k=lid(t);if(k)o.lk=k;return o;});
+    return sec;
+  });
+  S.sections.forEach(acOnName);
+  S.groups=[];S.lgroups=[];S.active=0;S.lvA=true;S.lvL=R.nLy>0;
+  S.songName=name;S.songId=null;S.selChord=currentChords()[0];
+  lyNorm();
+  const lib=loadLib();
+  const snap=snapshot();snap.id=uid();snap.songId=snap.id;snap.name=name;snap.savedAt=Date.now();snap.folder=folder||null;
+  S.songId=snap.id;lib.unshift(snap);saveLib(); /* se guarda al momento en la biblioteca */
+  if(folder)fOpenUp(folder);
+  clearHistory();markClean();syncControls();renderAll();resetLickEd();closeSongMenu();updateLiveBar();
+  if(document.body.classList.contains('lyr')){LY.sel=null;LY.edit=null;LY.arm=null;renderLyrics();}
+  const n=S.sections.length,c=S.sections.reduce((a,x)=>a+x.slots.length,0);
+  toast('«'+name+TR('» creada: ','» created: ')+n+(n===1?TR(' sección',' section'):TR(' secciones',' sections'))+', '+c+TR(' acordes',' chords')+(R.nLy?TR(' y la letra',' and the lyrics'):''));
+}
+/* «solo la letra»: las estrofas, como antes, sin las líneas de acordes (los [G] dentro de la frase se conservan) */
+function psLyText(R){
+  const out=[];
+  R.secs.forEach(s=>{
+    const head=s.auto?'':s.name;
+    s.passes.forEach((t,p)=>{
+      if(!t)return;
+      const body=p===0?s.rows.map(r=>r.raw).filter(Boolean).join('\n'):t;
+      out.push((head?head+'\n':'')+body);
+    });
+  });
+  return out.join('\n\n');
+}
+const PS={R:null,mode:null,name:'',touched:false};
+function psDefName(R){
+  if(R.title)return R.title.slice(0,60);
+  const l=R.secs.map(psLy).find(Boolean);
+  if(l){let t=l.split('\n')[0].replace(/[,.;:!?¡¿]+$/,'');if(t.length>40)t=t.slice(0,40).replace(/\s+\S*$/,'')+'…';return t;}
+  return suggestName();
+}
+function psRender(){
+  const ta=document.getElementById('psta');if(!ta)return;
+  const R=PS.R=psParse(ta.value),hl=document.getElementById('pshl');
+  hl.innerHTML=R.hl.join('\n')+'\n ';hl.scrollTop=ta.scrollTop;hl.scrollLeft=ta.scrollLeft;
+  const empty=!ta.value.trim(),canNew=R.nCh>0,canLy=R.nLy>0;
+  if(PS.mode==='new'&&!canNew||PS.mode==='ly'&&!canLy||!PS.mode)PS.mode=canNew?'new':canLy?'ly':null;
+  const res=document.getElementById('psres');
+  if(empty)res.innerHTML='<p class="psempty">'+TR('Aquí verás lo que se reconoce: secciones, acordes, letra y tonalidad.','Here you\'ll see what is recognised: sections, chords, lyrics and key.')+'</p>';
+  else{
+    const chips=R.secs.map(s=>{const r=acLoad().live?acRule(s.name):null,c=r&&r.c;
+      return '<span class="pschip"'+(c?' style="--secc:var(--'+c+')"':'')+'>'+esc(s.name)+(s.rep>1?'<i>×'+s.rep+'</i>':'')+'</span>';}).join('');
+    const cp=R.secs.filter(s=>s.from);
+    let h='';
+    if(PS.mode==='ly'){ /* solo la letra: lo que cuenta son las estrofas y en qué orden van */
+      const st=psLyText(R).split(/\n\s*\n/).filter(x=>x.trim()).length;
+      h='<div class="drow"><span class="dlab">'+TR('estrofas','stanzas')+'</span><span class="psv">'+st+TR(', una por caja, en el orden en que se toca la canción (si una empieza con el nombre de una sección, va a esa)',', one per box, in playing order (if one starts with the name of a section, it goes there)')+'</span></div>'+
+        '<div class="drow"><span class="dlab">'+TR('letra','lyrics')+'</span><span class="psv">'+R.nLy+(R.nLy===1?TR(' línea',' line'):TR(' líneas',' lines'))+(R.nCh?TR(' · las líneas de acordes no se usan',' · the chord lines are not used'):'')+'</span></div>';
+      res.innerHTML=h;
+    }
+    else{
+    h='<div class="drow"><span class="dlab">'+TR('secciones','sections')+'</span><span class="psv"><span class="pschips">'+(chips||'—')+'</span>'+
+      (cp.length?'<small class="psnote">'+TR('sin acordes en el texto, llevan los de la sección anterior con su nombre: ','no chords in the text, they take those of the earlier section with their name: ')+[...new Set(cp.map(s=>s.name))].map(esc).join(', ')+'</small>':'')+'</span></div>';
+    h+='<div class="drow"><span class="dlab">'+TR('acordes','chords')+'</span><span class="psv">'+
+      (R.nCh?R.nCh+TR(' acordes · 1 compás cada uno (lo cambias luego)',' chords · 1 bar each (change it later)'):TR('ninguno: solo se puede repartir la letra','none: only the lyrics can be spread'))+
+      (R.bad.length?'<br><span class="pswarn">'+TR('no reconocidos, se saltan: ','not recognised, skipped: ')+R.bad.map(esc).join(', ')+'</span>':'')+'</span></div>';
+    h+='<div class="drow"><span class="dlab">'+TR('letra','lyrics')+'</span><span class="psv">'+
+      (R.nLy?R.nLy+(R.nLy===1?TR(' línea',' line'):TR(' líneas',' lines'))+(R.nCh?(R.nLy0?' · '+R.nLy0+TR(' sin acordes encima',' without chords above'):TR(', cada una con su línea de acordes',', each with its chord line')):''):TR('sin letra','no lyrics'))+'</span></div>';
+    const g=R.key||R.guess;
+    if(g)h+='<div class="drow"><span class="dlab">'+TR('tonalidad','key')+'</span><span class="psv">'+esc(keyLabelOf({key:g.ki,minorView:g.minor}))+
+      (g.from==='text'?TR(' (la del texto)',' (from the text)'):TR(' (la que mejor encaja con los acordes)',' (the one that best fits the chords)'))+'</span></div>';
+    const ex=[];
+    if(R.tempo)ex.push(R.tempo+' bpm');
+    if(R.ts)ex.push(TR('compás ','time ')+(R.ts.cmp?R.ts.ts*3+'/8':R.ts.ts+'/4'));
+    if(ex.length)h+='<div class="drow"><span class="dlab">'+TR('también','also')+'</span><span class="psv">'+ex.join(' · ')+'</span></div>';
+    if(R.capo)h+='<div class="drow"><span class="dlab">'+TR('cejilla','capo')+'</span><span class="psv">'+R.capo+TR(' en el texto: si la quieres, ponla luego con «transponer»',' in the text: if you want it, set it afterwards with “transpose”')+'</span></div>';
+    res.innerHTML=h;
+    }
+  }
+  const nr=document.getElementById('psnamerow');
+  nr.hidden=PS.mode!=='new';
+  if(!PS.touched){PS.name=empty?'':psDefName(R);document.getElementById('psname').value=PS.name;}
+  const op=document.getElementById('psopt');
+  op.querySelectorAll('label').forEach(l=>{const v=l.dataset.m,ok=v==='new'?canNew:canLy;
+    l.classList.toggle('on',PS.mode===v);l.classList.toggle('off',!ok);const i=l.querySelector('input');i.checked=PS.mode===v;i.disabled=!ok;});
+  document.getElementById('pshint').textContent=PS.mode==='ly'?TR('Sustituye la letra de esas secciones de la canción abierta (↶ lo deshace).','Replaces the lyrics of those sections in the open song (↶ undoes it).')
+    :PS.mode==='new'?TR('Se crea en la biblioteca y se abre; la canción de ahora no cambia.','It is created in the library and opened; the current song does not change.'):'';
+  const ok=document.getElementById('psok');
+  ok.disabled=!PS.mode;ok.textContent=PS.mode==='ly'?TR('Repartir la letra','Spread the lyrics'):TR('Crear canción','Create song');
+}
 function openLyPaste(){
-  openDlg('<h3>'+ICO('clipboard')+TR(' Pegar la letra entera</h3>',' Paste the whole lyrics</h3>')+
-    TR('<p class="acintro">Pega aquí toda la letra. Cada <b>estrofa</b> (separada por una línea en blanco) va a una caja, en el orden en que se toca la canción: las repeticiones cuentan (un Verso ×2 recibe dos estrofas); las secciones sin acordes y las intros o solos se saltan. Si una estrofa empieza con el nombre de una sección («Estribillo», «[Puente]»), va a esa. Los acordes entre corchetes —[G]— se conservan. <b>Sustituye</b> la letra que hubiera en esas secciones (↶ lo deshace).</p>','<p class="acintro">Paste all the lyrics here. Each <b>stanza</b> (separated by a blank line) goes to one box, in playing order: repeats count (a Verse ×2 gets two stanzas); sections without chords and intros or solos are skipped. If a stanza starts with the name of a section (“Chorus”, “[Bridge]”), it goes to that one. Chords in square brackets —[G]— are kept. <b>Replaces</b> the lyrics already in those sections (↶ undoes it).</p>')+
-    TR('<textarea id="lypasteta" spellcheck="false" autofocus placeholder="Verso 1&#10;primera frase…&#10;segunda frase…&#10;&#10;Estribillo&#10;…"></textarea>','<textarea id="lypasteta" spellcheck="false" autofocus placeholder="Verse 1&#10;first line…&#10;second line…&#10;&#10;Chorus&#10;…"></textarea>')+
-    TR('<div class="modalbtns"><button class="sbtn" data-dlg="close">Cancelar</button><button class="sbtn primary" data-dlg="ok">Repartir por secciones</button></div>','<div class="modalbtns"><button class="sbtn" data-dlg="close">Cancel</button><button class="sbtn primary" data-dlg="ok">Spread over the sections</button></div>'),
-    {ok:()=>{const v=document.getElementById('lypasteta').value;if(!v.trim())return;closeDlg();const n=lyDistribute(v);LY.edit=null;renderLyrics();persist();toast(n+TR(' estrofas repartidas por las secciones',' stanzas spread over the sections'));}});
-  document.getElementById('dlgbox').classList.add('lyrdlg');
+  PS.R=null;PS.mode=null;PS.name='';PS.touched=false;
+  openDlg('<h3>'+ICO('clipboard')+TR(' Pegar canción</h3>',' Paste a song</h3>')+
+    TR('<p class="acintro">Pega la canción como la copias de una web de acordes: <b>acordes encima de la letra</b>, o entre corchetes dentro de la frase (<b>[Am]Bajo la lluvia</b>, formato ChordPro). También vale solo la letra.</p>',
+       '<p class="acintro">Paste the song the way you copy it from a chord website: <b>chords above the lyrics</b>, or in square brackets inside the line (<b>[Am]Under the rain</b>, ChordPro format). Lyrics alone work too.</p>')+
+    '<div class="psed"><pre id="pshl" aria-hidden="true"></pre><textarea id="psta" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off" autocorrect="off" autofocus placeholder="'+
+      esc(TR('[Verso]\nAm              F\nBajo la lluvia de la calle del agua\n\n[Coro] x2\nF        G        Am\nY si me llamas, vuelvo','[Verse]\nAm              F\nUnder the rain on the water street\n\n[Chorus] x2\nF        G        Am\nAnd if you call me, I come back'))+'"></textarea></div>'+
+    '<div class="psres" id="psres"></div>'+
+    '<div class="drow" id="psnamerow" hidden><span class="dlab">'+TR('nombre','name')+'</span><input type="text" id="psname" value=""></div>'+
+    '<div class="psopt" id="psopt">'+
+      '<label data-m="new"><input type="radio" name="psmode" value="new">'+TR('Canción nueva con acordes y letra','New song with chords and lyrics')+'</label>'+
+      '<label data-m="ly"><input type="radio" name="psmode" value="ly">'+TR('Solo la letra, en esta canción','Only the lyrics, in this song')+'</label></div>'+
+    '<p class="pshint" id="pshint"></p>'+
+    '<div class="modalbtns"><button class="sbtn" data-dlg="close">'+TR('Cancelar','Cancel')+'</button><button class="sbtn primary" data-dlg="ok" id="psok" disabled></button></div>',
+    {ok:()=>{
+      const R=PS.R;if(!R||!PS.mode)return;
+      if(PS.mode==='ly'){
+        const txt=psLyText(R);if(!txt.trim())return;
+        closeDlg();const n=lyDistribute(txt);LY.edit=null;renderLyrics();persist();
+        toast(n+TR(' estrofas repartidas por las secciones',' stanzas spread over the sections'));return;
+      }
+      const name=uniqueSongName((document.getElementById('psname').value||'').trim()||psDefName(R));
+      const F=loadFolders(),cur=S.songId?folderOf(loadLib().find(x=>x.id===S.songId)):null;
+      const folder=(SP.lastFolder&&F.some(f=>f.id===SP.lastFolder)?SP.lastFolder:(F.find(f=>f.open)||{}).id||cur)||null;
+      closeDlg();
+      guardChange(()=>psCreate(R,name,folder));
+    }});
+  document.getElementById('dlgbox').classList.add('psdlg');
+  const ta=document.getElementById('psta'),hl=document.getElementById('pshl');
+  let t=null;
+  ta.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(psRender,120);});
+  ta.addEventListener('scroll',()=>{hl.scrollTop=ta.scrollTop;hl.scrollLeft=ta.scrollLeft;});
+  document.getElementById('psname').addEventListener('input',e=>{PS.touched=true;PS.name=e.target.value;});
+  document.getElementById('psopt').addEventListener('change',e=>{if(e.target.name==='psmode'){PS.mode=e.target.value;psRender();}});
+  psRender();
 }
 (()=>{
   const body=document.getElementById('lybody');
@@ -7801,7 +8428,7 @@ function moveSelTo(v){
 let DLGACT={};
 function openDlg(html,acts){
   const w=document.getElementById('dlg'),b=document.getElementById('dlgbox');
-  b.classList.remove('acdlg','tpdlg','lyrdlg');b.innerHTML=html;DLGACT=acts||{};w.hidden=false;
+  b.classList.remove('acdlg','tpdlg','lyrdlg','psdlg');b.innerHTML=html;DLGACT=acts||{};w.hidden=false;
   const f=b.querySelector('[autofocus]');if(f){f.focus();if(f.select)f.select();}
 }
 function closeDlg(){
@@ -8519,7 +9146,8 @@ const MAN=[
   '<b>'+ICO('images')+TR(' Imágenes</b> (pestaña SET): una imagen por canción, vista simple o con diagramas, tema blanco o negro, ancho y nitidez. Se descargan en un ZIP como <b>01-Canción-Tono.png</b>, en el orden del set.',' Images</b> (SET tab): one image per song, simple view or with diagrams, white or black theme, width and sharpness. They download in a ZIP as <b>01-Song-Key.png</b>, in set order.')]},
  {id:'letra',ic:'lyrics',t:TR('Modo letra','Lyrics mode'),p:TR('La letra de la canción por secciones, con las mismas filas que el estudio.','The song\'s lyrics by section, in the same rows as the studio.'),li:[
   TR('El botón «letra» de arriba cambia entre el estudio y la letra. Cada sección es una fila, con su nombre en vertical y su color, como en el estudio.','The “lyrics” button at the top switches between the studio and the lyrics. Each section is a row, with its name upright and its colour, as in the studio.'),
-  TR('Toca una fila para activarla; tócala otra vez sobre el texto para escribir ahí mismo, una frase por línea. Se guarda solo. «Pegar letra…» reparte la letra entera por las secciones, estrofa a estrofa.','Tap a row to activate it; tap it again on the text to type right there, one phrase per line. It saves by itself. “Paste lyrics…” spreads the whole lyrics over the sections, stanza by stanza.'),
+  TR('Toca una fila para activarla; tócala otra vez sobre el texto para escribir ahí mismo, una frase por línea. Se guarda solo.','Tap a row to activate it; tap it again on the text to type right there, one phrase per line. It saves by itself.'),
+  TR('«Pegar canción…» lee lo que copias de una web de acordes: acordes encima de la letra o entre corchetes dentro de la frase ([Am]Bajo la lluvia, formato ChordPro), con sus encabezados ([Coro] x2, Verso:). Con acordes crea una <b>canción nueva</b>: cada línea de acordes es una línea de la sección (1 compás por acorde, lo cambias luego) y su frase, una línea de la letra; la tonalidad sale de los acordes y las letras iguales quedan enlazadas. Con <b>solo la letra</b>, la reparte por las secciones de la canción abierta, estrofa a estrofa.','“Paste song…” reads what you copy from a chord website: chords above the lyrics or in square brackets inside the line ([Am]Under the rain, ChordPro format), with their headings ([Chorus] x2, Verse:). With chords it creates a <b>new song</b>: each chord line is a line of the section (1 bar per chord, change it later) and its phrase, a line of the lyrics; the key comes from the chords and identical lyrics are linked. With <b>only the lyrics</b>, it spreads them over the sections of the open song, stanza by stanza.'),
   TR('Lo que se repite (×2, ×3, corchetes) es una sola fila con su ×N: se escribe una vez y vale para todas las vueltas. Si una vuelta cambia, activa la fila y toca la cadena para desvincularla: se abre en 1ª, 2ª… y cada una se escribe por separado.','What repeats (×2, ×3, brackets) is a single row with its ×N: you write it once and it counts for every pass. If one pass changes, activate the row and tap the chain to unlink it: it opens into 1st, 2nd… and each is written separately.'),
   TR('Enlazar con otra sección (un estribillo que vuelve al final, por ejemplo): en una fila vacía, «o usa la de…» copia la letra de otra y las deja enlazadas; en una fila con letra, la cadena discontinua y luego la otra sección. Si las dos letras no son iguales, eliges cuál se queda.','Link with another section (a chorus that comes back at the end, for instance): on an empty row, “or use the one from…” copies another\'s lyrics and keeps them linked; on a row with lyrics, the dashed chain and then the other section. If the two lyrics aren\'t the same, you choose which one stays.'),
   TR('Con una fila activa, un hilo la une a las demás que tienen la misma letra; si alguna queda fuera de la pantalla, «↓ 2 más» lleva hasta ella.','With a row active, a thread joins it to the others with the same lyrics; if any is off screen, “↓ 2 more” takes you there.'),
@@ -8609,7 +9237,7 @@ function renderLegend(){
   const fn=['T','S','T','S','D','T','D'];
   const deg=['I','ii','iii','IV','V','vi','vii°'].map((d,i)=>'<span class="lgdeg"><b class="'+(i===5?'darktext':'')+'" style="background:'+GRADE_COLORS[i+1]+'">'+d+'</b>'+
     '<i style="background:'+FUNCS[fn[i]].col+'" title="'+esc(FUNCS[fn[i]].name+' · '+FUNCS[fn[i]].hint)+'">'+fn[i]+'</i></span>').join('');
-  const fkey=['T','S','D'].map(k=>'<span class="lgk"><i style="background:'+FUNCS[k].col+'">'+k+'</i>'+({T:TR('reposo','rest'),S:'movimiento',D:TR('tensión','tension')})[k]+'</span>').join('');
+  const fkey=['T','S','D'].map(k=>'<span class="lgk"><i style="background:'+FUNCS[k].col+'">'+k+'</i>'+({T:TR('reposo','rest'),S:TR('movimiento','motion'),D:TR('tensión','tension')})[k]+'</span>').join('');
   const dot=(r,t)=>'<span class="lgdot" title="'+esc(t)+'" style="background:'+(ROLE_COLORS[r]||'var(--line)')+'">'+r+'</span>';
   const dots=dot('1',TR('fundamental: da el nombre','root: gives the name'))+dot('3',TR('tercera mayor','major third'))+dot('♭3',TR('tercera menor: decide que es menor','minor third: makes it minor'))+dot('5','quinta')+
     dot('7',TR('séptima mayor','major seventh'))+dot('♭7',TR('séptima menor','minor seventh'))+'<span class="lgsep"></span>'+dot('9',TR('novena (= 2)','ninth (= 2)'))+dot('11',TR('oncena (= 4)','eleventh (= 4)'))+dot('13',TR('trecena (= 6)','thirteenth (= 6)'));
@@ -10754,7 +11382,6 @@ function renderLickEd(){
   t+='</div><div class="lkrow">'+
     '<label>pos <input type="number" id="lkpos" min="1" max="15" value="'+(LK.cur.pos||1)+'"></label>'+
     TR('<label>trastes <select id="lknf">','<label>frets <select id="lknf">')+[4,5,6].map(n=>'<option value="'+n+'"'+(n===(LK.cur.nf||5)?' selected':'')+'>'+n+'</option>').join('')+'</select></label>'+
-    TR('<input type="text" id="lkname" placeholder="nombre del lick (Intro, Solo 1…)" value="','<input type="text" id="lkname" placeholder="lick name (Intro, Solo 1…)" value="')+esc(LK.cur.name||'')+'">'+
     TR('<button class="lkbtn" id="lkundo" title="Deshacer el último cambio del dibujo (Ctrl+Z)">','<button class="lkbtn" id="lkundo" title="Undo the last change to the drawing (Ctrl+Z)">')+ICO('undo-2')+'</button>'+
     TR('<button class="lkbtn" id="lkclear" title="Borra el dibujo (no toca la canción)">','<button class="lkbtn" id="lkclear" title="Clears the drawing (doesn\'t touch the song)">')+ICO('eraser')+TR(' limpiar</button>',' clear</button>')+
     TR('<button class="sbtn primary" id="lkadd" title="Añade este diagrama a la sección activa de la canción">','<button class="sbtn primary" id="lkadd" title="Add this diagram to the active section of the song">')+ICO('plus')+' a «'+esc(S.sections[S.active]?S.sections[S.active].name:'')+'»</button>'+
@@ -10835,7 +11462,6 @@ document.getElementById('lktools').addEventListener('change',e=>{
     if(LK.selG)LK.selG=LK.selG.filter(ok);
     renderLickEd();
   }
-  else if(e.target.id==='lkname'){LK.cur.name=e.target.value.trim();}
 });
 document.addEventListener('keydown',e=>{
   if(!LK.selG)return;
@@ -11134,7 +11760,7 @@ function normHeadH(){
    más de una el mismo día) y se copia a version.txt del repositorio (ver CLAUDE.md). En la app instalada (https)
    se compara con la publicada al abrir y al volver a la app: si hay otra, el número avisa y al tocarlo recarga
    (nunca con cambios sin guardar). Como archivo del PC (file://) solo muestra el número */
-const APP_VER='2026.12.07zb';
+const APP_VER='2026.12.11';
 (()=>{
   const el=document.getElementById('appver');if(!el)return;
   const web=location.protocol==='https:';
